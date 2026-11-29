@@ -110,7 +110,7 @@ export default function SignUpScreen() {
 
         <View style={styles.bottom}>
           <Text style={styles.bottomText}>Already have an account? </Text>
-          <Link href="/" style={styles.link}>Sign in</Link>
+          <Link href="/sign-in" style={styles.link}>Sign in</Link>
         </View>
       </View>
     </View>
