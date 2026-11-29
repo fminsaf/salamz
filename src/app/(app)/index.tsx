@@ -95,7 +95,7 @@ export default function Index() {
             <Pressable
               style={styles.secondaryButton}
               onPress={() =>
-                router.push("/(auth)")
+                router.push("/(auth)/sign-in")
               }
             >
               <Text style={styles.secondaryButtonText}>
