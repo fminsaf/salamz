@@ -12,6 +12,15 @@ Install dependencies:
 pnpm install
 ```
 
+Create a `.env.local` file with your Supabase project URL and publishable key:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your-supabase-project-url
+EXPO_PUBLIC_SUPABASE_KEY=your-supabase-publishable-key
+```
+
+You can copy `.env.example` as a starting point. Restart Expo after changing environment variables.
+
 Start the Expo development server:
 
 ```bash
