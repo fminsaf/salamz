@@ -1,3 +1,7 @@
+import { supabase } from "@/utils/supabase";
+import type { Session } from "@supabase/supabase-js";
+import * as Linking from "expo-linking";
+import { router } from "expo-router";
 import {
   createContext,
   useContext,
@@ -5,10 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { Linking } from "expo-linking";
-import { router } from "expo-router";
-import { supabase } from "@/utils/supabase";
 
 type AuthContextType = {
   session: Session | null;
