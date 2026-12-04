@@ -1,115 +1,600 @@
-
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/utils/supabase";
 import { router } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
+import { useAuth } from "@/providers/auth-provider";
+import { supabase } from "@/utils/supabase";
+
+const AVATAR_BUCKET = "avatars";
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
+const PROFILE_COLUMNS = "display_name, bio, avatar_url";
+
+type Profile = {
+  display_name: string;
+  bio: string;
+  avatar_url: string | null;
+};
+
+function getAvatarObjectPath(url: string | null) {
+  if (!url) return null;
+
+  try {
+    const pathname = new URL(url).pathname;
+    const marker = `/storage/v1/object/public/${AVATAR_BUCKET}/`;
+    const markerIndex = pathname.indexOf(marker);
+    if (markerIndex === -1) return null;
+    return decodeURIComponent(pathname.slice(markerIndex + marker.length));
+  } catch {
+    return null;
+  }
+}
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Please try again.";
+}
 
 export default function AccountScreen() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { session } = useAuth();
+  const user = session?.user;
+  const userId = user?.id;
+  const initialDisplayName =
+    typeof user?.user_metadata?.display_name === "string"
+      ? user.user_metadata.display_name
+      : "";
+
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [bio, setBio] = useState("");
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileReloadKey, setProfileReloadKey] = useState(0);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) console.error(error.message);
-      setSession(data.session);
-      setLoading(false);
+    let active = true;
+
+    async function loadProfile() {
+      if (!userId) {
+        setProfileLoading(false);
+        return;
+      }
+
+      setProfileLoading(true);
+      setProfileError(null);
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(PROFILE_COLUMNS)
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (error) {
+        if (active) {
+          setProfileError(error.message);
+          setProfileLoading(false);
+        }
+        return;
+      }
+
+      let loadedProfile = data;
+      if (!loadedProfile) {
+        const { data: createdProfile, error: createError } = await supabase
+          .from("profiles")
+          .upsert(
+            {
+              id: userId,
+              display_name: initialDisplayName.trim(),
+              bio: "",
+              avatar_url: null,
+            },
+            { onConflict: "id" }
+          )
+          .select(PROFILE_COLUMNS)
+          .single();
+
+        if (createError) {
+          if (active) {
+            setProfileError(createError.message);
+            setProfileLoading(false);
+          }
+          return;
+        }
+        loadedProfile = createdProfile;
+      }
+
+      if (active) {
+        setProfile(loadedProfile);
+        setDisplayName(loadedProfile.display_name);
+        setBio(loadedProfile.bio);
+        setProfileLoading(false);
+      }
+    }
+
+    void loadProfile().catch((error: unknown) => {
+      if (active) {
+        setProfileError(errorMessage(error));
+        setProfileLoading(false);
+      }
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
+    return () => {
+      active = false;
+    };
+  }, [initialDisplayName, profileReloadKey, userId]);
 
-    return () => subscription.unsubscribe();
-  }, []);
+  async function handleSaveProfile() {
+    if (!userId) return;
+    const name = displayName.trim();
+    if (!name) {
+      Alert.alert("Name required", "Enter the name you want neighbours to see.");
+      return;
+    }
 
-  async function handleSignOut() {
-    const { error } = await supabase.auth.signOut();
+    setSavingProfile(true);
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ display_name: name, bio: bio.trim() })
+        .eq("id", userId)
+        .select(PROFILE_COLUMNS)
+        .single();
 
-    if (error) {
-      Alert.alert("Error", error.message);
+      if (error) {
+        Alert.alert("Profile not saved", error.message);
+        return;
+      }
+
+      setProfile(data);
+      setDisplayName(data.display_name);
+      setBio(data.bio);
+      Alert.alert("Profile updated", "Your profile changes have been saved.");
+    } catch (error) {
+      Alert.alert("Profile not saved", errorMessage(error));
+    } finally {
+      setSavingProfile(false);
     }
   }
 
+  async function handleChooseAvatar() {
+    if (!userId) return;
+    setUploadingAvatar(true);
+
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert(
+          "Photo permission needed",
+          "Allow access to your photo library to choose a profile photo."
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+      if (result.canceled) return;
+
+      const asset = result.assets[0];
+      if (!asset) {
+        Alert.alert("Photo unavailable", "Choose another image and try again.");
+        return;
+      }
+      if (asset.fileSize && asset.fileSize > MAX_AVATAR_SIZE) {
+        Alert.alert("Photo too large", "Choose an image smaller than 5 MB.");
+        return;
+      }
+
+      const contentType = asset.mimeType ?? "image/jpeg";
+      const extensionByMimeType: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+      };
+      const extension = extensionByMimeType[contentType];
+      if (!extension) {
+        Alert.alert(
+          "Unsupported photo",
+          "Choose a JPEG, PNG, or WebP image."
+        );
+        return;
+      }
+
+      const imageResponse = await fetch(asset.uri);
+      if (!imageResponse.ok) {
+        throw new Error("Could not read the selected photo.");
+      }
+      const imageData = await imageResponse.arrayBuffer();
+      if (imageData.byteLength > MAX_AVATAR_SIZE) {
+        Alert.alert("Photo too large", "Choose an image smaller than 5 MB.");
+        return;
+      }
+
+      const objectPath = `${userId}/avatar-${Date.now()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .upload(objectPath, imageData, {
+          contentType,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        Alert.alert("Photo upload failed", uploadError.message);
+        return;
+      }
+
+      const publicUrl = supabase.storage
+        .from(AVATAR_BUCKET)
+        .getPublicUrl(objectPath).data.publicUrl;
+      const avatarUrl = `${publicUrl}?v=${Date.now()}`;
+      const { data, error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: avatarUrl })
+        .eq("id", userId)
+        .select(PROFILE_COLUMNS)
+        .single();
+
+      if (updateError) {
+        const { error: cleanupError } = await supabase.storage
+          .from(AVATAR_BUCKET)
+          .remove([objectPath]);
+        const cleanupMessage = cleanupError
+          ? ` The uploaded file could not be cleaned up: ${cleanupError.message}`
+          : "";
+        Alert.alert(
+          "Photo not saved",
+          `${updateError.message}${cleanupMessage}`
+        );
+        return;
+      }
+
+      const previousObjectPath = getAvatarObjectPath(profile?.avatar_url ?? null);
+      setProfile(data);
+
+      if (previousObjectPath && previousObjectPath !== objectPath) {
+        const { error: removeError } = await supabase.storage
+          .from(AVATAR_BUCKET)
+          .remove([previousObjectPath]);
+        if (removeError) {
+          Alert.alert(
+            "Photo updated",
+            `Your new photo is saved, but the previous photo could not be removed: ${removeError.message}`
+          );
+          return;
+        }
+      }
+
+      Alert.alert("Photo updated", "Your profile photo has been changed.");
+    } catch (error) {
+      Alert.alert("Photo upload failed", errorMessage(error));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
+  async function handleChangePassword() {
+    if (newPassword.length < 8) {
+      Alert.alert("Password too short", "Use at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Alert.alert("Passwords don't match", "Enter the same password twice.");
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (error) {
+        Alert.alert("Password not changed", error.message);
+        return;
+      }
+
+      setNewPassword("");
+      setConfirmPassword("");
+      Alert.alert("Password changed", "Your new password is active.");
+    } catch (error) {
+      Alert.alert("Password not changed", errorMessage(error));
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    setDeletingAccount(true);
+    try {
+      const { error } = await supabase.functions.invoke("delete-account");
+      if (error) {
+        Alert.alert("Account not deleted", error.message);
+        return;
+      }
+
+      const { error: signOutError } = await supabase.auth.signOut({
+        scope: "local",
+      });
+      if (signOutError) {
+        Alert.alert(
+          "Account deleted",
+          `Your account was deleted, but this device could not clear the local session: ${signOutError.message}`
+        );
+        return;
+      }
+    } catch (error) {
+      Alert.alert("Account not deleted", errorMessage(error));
+    } finally {
+      setDeletingAccount(false);
+    }
+  }
+
+  function confirmDeleteAccount() {
+    const message =
+      "This permanently deletes your account, profile, and profile photos. This cannot be undone.";
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && window.confirm(message)) {
+        void handleDeleteAccount();
+      }
+      return;
+    }
+
+    Alert.alert("Delete your account?", message, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete account",
+        style: "destructive",
+        onPress: () => void handleDeleteAccount(),
+      },
+    ]);
+  }
+
+  async function handleSignOut() {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) Alert.alert("Sign out failed", error.message);
+    } catch (error) {
+      Alert.alert("Sign out failed", errorMessage(error));
+    }
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  const initials =
+    displayName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] ?? "")
+      .join("")
+      .toUpperCase() || "S";
+
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <StatusBar style="dark" />
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
+          <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
+          <Text style={styles.title}>Profile & settings</Text>
+          <Text style={styles.subtitle}>
+            Manage how neighbours see you and keep your account up to date.
+          </Text>
 
-      <View style={styles.content}>
-        <View style={styles.logo}>
-          <Text style={styles.logoText}>s</Text>
+          {profileLoading ? (
+            <ActivityIndicator
+              style={styles.loading}
+              size="large"
+              color="#174C3B"
+            />
+          ) : profileError ? (
+            <View style={styles.card}>
+              <Text style={styles.errorTitle}>Couldn’t load your profile</Text>
+              <Text style={styles.helpText}>{profileError}</Text>
+              <Pressable
+                accessibilityRole="button"
+                style={styles.secondaryButton}
+                onPress={() => setProfileReloadKey((key) => key + 1)}
+              >
+                <Text style={styles.secondaryButtonText}>Try again</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Your profile</Text>
+                <View style={styles.avatarRow}>
+                  {profile?.avatar_url ? (
+                    <Image
+                      accessibilityLabel="Profile photo"
+                      source={{ uri: profile.avatar_url }}
+                      style={styles.avatar}
+                    />
+                  ) : (
+                    <View style={[styles.avatar, styles.avatarFallback]}>
+                      <Text style={styles.avatarInitials}>{initials}</Text>
+                    </View>
+                  )}
+                  <View style={styles.avatarActions}>
+                    <Text style={styles.fieldLabel}>Profile photo</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={handleChooseAvatar}
+                      disabled={uploadingAvatar}
+                      style={styles.photoButton}
+                    >
+                      <Text style={styles.photoButtonText}>
+                        {uploadingAvatar ? "Uploading..." : "Change photo"}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+
+                <Text style={styles.fieldLabel}>Name</Text>
+                <TextInput
+                  accessibilityLabel="Profile name"
+                  style={styles.input}
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  placeholder="Your name"
+                  placeholderTextColor="#91A098"
+                  autoCapitalize="words"
+                  maxLength={80}
+                  returnKeyType="next"
+                />
+
+                <Text style={styles.fieldLabel}>About you</Text>
+                <TextInput
+                  accessibilityLabel="About you"
+                  style={[styles.input, styles.bioInput]}
+                  value={bio}
+                  onChangeText={setBio}
+                  placeholder="A few words about yourself"
+                  placeholderTextColor="#91A098"
+                  multiline
+                  maxLength={240}
+                  textAlignVertical="top"
+                />
+                <Text style={styles.counter}>{bio.length}/240</Text>
+
+                <Pressable
+                  accessibilityRole="button"
+                  style={[
+                    styles.primaryButton,
+                    savingProfile && styles.disabledButton,
+                  ]}
+                  onPress={handleSaveProfile}
+                  disabled={savingProfile}
+                >
+                  <Text style={styles.primaryButtonText}>
+                    {savingProfile ? "Saving..." : "Save profile"}
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Sign-in details</Text>
+                <Text style={styles.fieldLabel}>Email address</Text>
+                <Text style={styles.email}>{user.email ?? "No email address"}</Text>
+                <Text style={styles.helpText}>
+                  Need a password reset email instead?
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.secondaryButton}
+                  onPress={() => router.push("/forgot-password")}
+                >
+                  <Text style={styles.secondaryButtonText}>
+                    Send password reset email
+                  </Text>
+                </Pressable>
+
+                <View style={styles.divider} />
+
+                <Text style={styles.fieldLabel}>New password</Text>
+                <TextInput
+                  accessibilityLabel="New password"
+                  style={styles.input}
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  placeholder="At least 8 characters"
+                  placeholderTextColor="#91A098"
+                  secureTextEntry
+                  autoComplete="new-password"
+                />
+                <Text style={styles.fieldLabel}>Confirm new password</Text>
+                <TextInput
+                  accessibilityLabel="Confirm new password"
+                  style={styles.input}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Enter your new password again"
+                  placeholderTextColor="#91A098"
+                  secureTextEntry
+                  autoComplete="new-password"
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  style={[
+                    styles.primaryButton,
+                    savingPassword && styles.disabledButton,
+                  ]}
+                  onPress={handleChangePassword}
+                  disabled={savingPassword}
+                >
+                  <Text style={styles.primaryButtonText}>
+                    {savingPassword ? "Updating..." : "Change password"}
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Session</Text>
+                <Text style={styles.helpText}>
+                  Signed in as {user.email ?? "your account"}.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.secondaryButton}
+                  onPress={handleSignOut}
+                >
+                  <Text style={styles.secondaryButtonText}>Sign out</Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.dangerCard}>
+                <Text style={styles.dangerTitle}>Delete account</Text>
+                <Text style={styles.helpText}>
+                  Permanently delete your profile and account data.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[
+                    styles.deleteButton,
+                    deletingAccount && styles.disabledButton,
+                  ]}
+                  onPress={confirmDeleteAccount}
+                  disabled={deletingAccount}
+                >
+                  <Text style={styles.deleteButtonText}>
+                    {deletingAccount ? "Deleting..." : "Delete my account"}
+                  </Text>
+                </Pressable>
+              </View>
+            </>
+          )}
+
+          <Text style={styles.userId}>Account ID: {user.id}</Text>
         </View>
-
-        <Text style={styles.title}>Salamz</Text>
-        <Text style={styles.subtitle}>
-          Bringing neighbours closer.
-        </Text>
-
-        {loading ? (
-          <ActivityIndicator style={styles.action} color="#174C3B" />
-        ) : session?.user ? (
-          <View style={styles.account}>
-            <Text style={styles.eyebrow}>CURRENTLY SIGNED IN</Text>
-            <Text style={styles.email}>
-              {session.user.email ?? "No email address"}
-            </Text>
-            <Text style={styles.userId}>
-              User ID: {session.user.id}
-            </Text>
-
-            <Pressable
-              style={styles.secondaryButton}
-              onPress={handleSignOut}
-            >
-              <Text style={styles.secondaryButtonText}>Sign out</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.account}>
-            <Text style={styles.description}>
-              Your neighbourhood is better when we're connected.
-              Join Salamz and get to know your neighbours.
-            </Text>
-
-            <Pressable
-              style={styles.primaryButton}
-              onPress={() =>
-                router.push("/(auth)/sign-up")
-              }
-            >
-              <Text style={styles.primaryButtonText}>
-                Create an account
-              </Text>
-            </Pressable>
-            
-            <Pressable
-              style={styles.secondaryButton}
-              onPress={() =>
-                router.push("/(auth)/sign-in")
-              }
-            >
-              <Text style={styles.secondaryButtonText}>
-                Already have an account? Sign in
-              </Text>
-            </Pressable>
-          </View>
-        )}
-      </View>
-
-      <Text style={styles.footer}>
-        SALAMZ · YOUR NEIGHBOURHOOD, CONNECTED
-      </Text>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -117,107 +602,199 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#F7F8F5",
-    padding: 28,
-    paddingTop: 88,
-    paddingBottom: 32,
-    justifyContent: "space-between",
+  },
+  scrollContent: {
+    flexGrow: 1,
+    padding: 24,
+    paddingTop: 64,
+    paddingBottom: 40,
   },
   content: {
     width: "100%",
-    maxWidth: 440,
+    maxWidth: 520,
     alignSelf: "center",
   },
-  logo: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: "#174C3B",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 32,
-  },
-  logoText: {
-    color: "#FFFFFF",
-    fontSize: 32,
+  eyebrow: {
+    color: "#398365",
+    fontSize: 11,
     fontWeight: "700",
+    letterSpacing: 1.4,
   },
   title: {
     color: "#173B30",
-    fontSize: 36,
+    fontSize: 30,
     fontWeight: "700",
+    letterSpacing: -0.8,
+    marginTop: 10,
   },
   subtitle: {
     color: "#65746D",
     fontSize: 15,
-    marginTop: 6,
+    lineHeight: 23,
+    marginTop: 8,
+    marginBottom: 24,
   },
-  account: {
-    marginTop: 56,
-    padding: 22,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
+  loading: {
+    marginTop: 48,
+  },
+  card: {
+    padding: 20,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: "#E8EDE8",
+    backgroundColor: "#FFFFFF",
+    marginBottom: 16,
   },
-  eyebrow: {
-    color: "#668174",
-    fontSize: 11,
+  sectionTitle: {
+    color: "#173B30",
+    fontSize: 18,
     fontWeight: "700",
-    letterSpacing: 1.5,
-    marginBottom: 12,
+    marginBottom: 20,
+  },
+  avatarRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    marginBottom: 24,
+  },
+  avatar: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: "#E9F0EA",
+  },
+  avatarFallback: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitials: {
+    color: "#174C3B",
+    fontSize: 24,
+    fontWeight: "700",
+  },
+  avatarActions: {
+    flex: 1,
+    gap: 8,
+  },
+  fieldLabel: {
+    color: "#315D4B",
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 9,
+  },
+  photoButton: {
+    alignSelf: "flex-start",
+    paddingVertical: 6,
+  },
+  photoButtonText: {
+    color: "#398365",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  input: {
+    minHeight: 52,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#DFE7E0",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: "#173B30",
+    fontSize: 15,
+    marginBottom: 18,
+  },
+  bioInput: {
+    minHeight: 104,
+  },
+  counter: {
+    color: "#91A098",
+    fontSize: 11,
+    textAlign: "right",
+    marginTop: -12,
+    marginBottom: 16,
+  },
+  primaryButton: {
+    minHeight: 52,
+    borderRadius: 12,
+    backgroundColor: "#174C3B",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+  },
+  primaryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  secondaryButton: {
+    minHeight: 48,
+    borderRadius: 12,
+    backgroundColor: "#E9F0EA",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    marginTop: 10,
+  },
+  secondaryButtonText: {
+    color: "#174C3B",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  disabledButton: {
+    opacity: 0.55,
   },
   email: {
     color: "#173B30",
+    fontSize: 15,
+    marginBottom: 10,
+  },
+  helpText: {
+    color: "#65746D",
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 4,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#E8EDE8",
+    marginVertical: 22,
+  },
+  dangerCard: {
+    padding: 20,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#F0D8D5",
+    backgroundColor: "#FFFDFC",
+    marginBottom: 16,
+  },
+  dangerTitle: {
+    color: "#8C342C",
     fontSize: 17,
-    fontWeight: "600",
+    fontWeight: "700",
+  },
+  deleteButton: {
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#C85A50",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 16,
+  },
+  deleteButtonText: {
+    color: "#A13C33",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  errorTitle: {
+    color: "#8C342C",
+    fontSize: 16,
+    fontWeight: "700",
   },
   userId: {
     color: "#91A098",
     fontSize: 11,
-    marginTop: 8,
-  },
-  description: {
-    color: "#65746D",
-    fontSize: 15,
-    lineHeight: 24,
-    marginBottom: 24,
-  },
-  primaryButton: {
-    backgroundColor: "#174C3B",
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  primaryButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  secondaryButton: {
-    marginTop: 24,
-    padding: 14,
-    borderRadius: 12,
-    backgroundColor: "#E9F0EA",
-    alignItems: "center",
-  },
-  secondaryButtonText: {
-    color: "#174C3B",
-    fontWeight: "600",
-  },
-  hint: {
     textAlign: "center",
-    color: "#91A098",
-    fontSize: 12,
-    marginTop: 16,
-  },
-  action: {
-    marginTop: 56,
-  },
-  footer: {
-    color: "#91A098",
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-    textAlign: "center",
+    marginVertical: 12,
   },
 });

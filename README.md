@@ -29,6 +29,21 @@ pnpm start
 
 Use the Expo Go app or a development build to run Salamz on a device.
 
+## Profile and account setup
+
+Apply the SQL migrations in `supabase/migrations` to create the profile and
+avatar storage policies. Deploy the authenticated account-deletion function
+with the Supabase CLI:
+
+```bash
+supabase link --project-ref <project-ref>
+supabase db push
+supabase functions deploy delete-account
+```
+
+The function uses Supabase's server-side `SUPABASE_SERVICE_ROLE_KEY`; never
+place that key in the mobile app or `.env.local`.
+
 ## Project status
 
 Salamz is under active development. Features and interfaces may change.
