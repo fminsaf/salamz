@@ -13,7 +13,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/utils/supabase";
 import { router } from "expo-router";
 
-export default function Index() {
+export default function AccountScreen() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 

@@ -33,7 +33,7 @@ export default function ResetPasswordScreen() {
       }
       finishRecovery();
       Alert.alert("Password updated", "Your password has been changed.");
-      router.replace("/home");
+      router.replace("/feed");
     } catch {
       Alert.alert("Password update failed", "Please try again.");
     } finally {
