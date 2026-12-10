@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { router } from "expo-router";
+import * as Linking from "expo-linking";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
@@ -67,6 +67,7 @@ export default function AccountScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [sendingPasswordReset, setSendingPasswordReset] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -292,6 +293,34 @@ export default function AccountScreen() {
     }
   }
 
+  async function handleSendPasswordResetEmail() {
+    const email = user?.email?.trim();
+    if (!email) {
+      Alert.alert("Email unavailable", "Add an email address to your account before requesting a password reset.");
+      return;
+    }
+
+    setSendingPasswordReset(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: Linking.createURL("reset-password"),
+      });
+      if (error) {
+        Alert.alert("Request failed", error.message);
+        return;
+      }
+
+      Alert.alert(
+        "Check your email",
+        "If an account exists for this address, you'll receive a password reset link."
+      );
+    } catch (error) {
+      Alert.alert("Request failed", errorMessage(error));
+    } finally {
+      setSendingPasswordReset(false);
+    }
+  }
+
   async function handleChangePassword() {
     if (newPassword.length < 8) {
       Alert.alert("Password too short", "Use at least 8 characters.");
@@ -509,10 +538,11 @@ export default function AccountScreen() {
                 <Pressable
                   accessibilityRole="button"
                   style={styles.secondaryButton}
-                  onPress={() => router.push("/forgot-password")}
+                  onPress={handleSendPasswordResetEmail}
+                  disabled={sendingPasswordReset}
                 >
                   <Text style={styles.secondaryButtonText}>
-                    Send password reset email
+                    {sendingPasswordReset ? "Sending..." : "Send password reset email"}
                   </Text>
                 </Pressable>
 
