@@ -1,3 +1,6 @@
+import { supabase } from "@/utils/supabase";
+import * as Linking from "expo-linking";
+import { Link } from "expo-router";
 import { useState } from "react";
 import {
   Pressable,
@@ -6,9 +9,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Link } from "expo-router";
-import * as Linking from "expo-linking";
-import { supabase } from "@/utils/supabase";
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
@@ -59,7 +59,7 @@ export default function ForgotPasswordScreen() {
             <Text style={styles.feedbackText}>{feedback.message}</Text>
           </View>
         ) : null}
-        <Pressable style={[styles.button, loading && styles.disabled] onPress={handleReset} disabled={loading}>
+        <Pressable style={[styles.button, loading && styles.disabled]} onPress={handleReset} disabled={loading}>
           <Text style={styles.buttonText}>{loading ? "Sending..." : "Send reset link"}</Text>
         </Pressable>
         <Link href="/" style={styles.link}>Back to sign in</Link>
