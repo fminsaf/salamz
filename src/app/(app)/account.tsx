@@ -170,7 +170,7 @@ export default function AccountScreen() {
       setProfile(data);
       setDisplayName(data.display_name);
       setBio(data.bio);
-      notify("Profile updated", "Your profile changes have been saved.");
+      notify("Profile updated", "Your profile changes have been saved.", "success");
     } catch (error) {
       notify("Profile not saved", errorMessage(error));
     } finally {
@@ -290,7 +290,7 @@ export default function AccountScreen() {
         }
       }
 
-      notify("Photo updated", "Your profile photo has been changed.");
+      notify("Photo updated", "Your profile photo has been changed.", "success");
     } catch (error) {
       notify("Photo upload failed", errorMessage(error));
     } finally {
@@ -317,7 +317,8 @@ export default function AccountScreen() {
 
       notify(
         "Check your email",
-        "If an account exists for this address, you'll receive a password reset link."
+        "If an account exists for this address, you'll receive a password reset link.",
+        "success"
       );
     } catch (error) {
       notify("Request failed", errorMessage(error));
@@ -348,7 +349,7 @@ export default function AccountScreen() {
 
       setNewPassword("");
       setConfirmPassword("");
-      notify("Password changed", "Your new password is active.");
+      notify("Password changed", "Your new password is active.", "success");
     } catch (error) {
       notify("Password not changed", errorMessage(error));
     } finally {
@@ -371,7 +372,8 @@ export default function AccountScreen() {
       if (signOutError) {
         notify(
           "Account deleted",
-          `Your account was deleted, but this device could not clear the local session: ${signOutError.message}`
+          `Your account was deleted, but this device could not clear the local session: ${signOutError.message}`,
+          "success"
         );
         return;
       }
