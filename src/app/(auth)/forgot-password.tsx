@@ -54,7 +54,7 @@ export default function ForgotPasswordScreen() {
           autoCorrect={false}
         />
         {feedback ? (
-          <View accessibilityRole={feedback.type === "error" ? "alert" : "status"} style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
+          <View accessibilityRole="alert" style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
             <Text style={styles.feedbackTitle}>{feedback.title}</Text>
             <Text style={styles.feedbackText}>{feedback.message}</Text>
           </View>
