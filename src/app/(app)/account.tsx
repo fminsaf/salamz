@@ -163,16 +163,16 @@ export default function AccountScreen() {
         .single();
 
       if (error) {
-        Alert.alert("Profile not saved", error.message);
+        notify("Profile not saved", error.message);
         return;
       }
 
       setProfile(data);
       setDisplayName(data.display_name);
       setBio(data.bio);
-      Alert.alert("Profile updated", "Your profile changes have been saved.");
+      notify("Profile updated", "Your profile changes have been saved.");
     } catch (error) {
-      Alert.alert("Profile not saved", errorMessage(error));
+      notify("Profile not saved", errorMessage(error));
     } finally {
       setSavingProfile(false);
     }
@@ -186,7 +186,7 @@ export default function AccountScreen() {
       const permission =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert(
+        notify(
           "Photo permission needed",
           "Allow access to your photo library to choose a profile photo."
         );
@@ -203,11 +203,11 @@ export default function AccountScreen() {
 
       const asset = result.assets[0];
       if (!asset) {
-        Alert.alert("Photo unavailable", "Choose another image and try again.");
+        notify("Photo unavailable", "Choose another image and try again.");
         return;
       }
       if (asset.fileSize && asset.fileSize > MAX_AVATAR_SIZE) {
-        Alert.alert("Photo too large", "Choose an image smaller than 5 MB.");
+        notify("Photo too large", "Choose an image smaller than 5 MB.");
         return;
       }
 
@@ -219,7 +219,7 @@ export default function AccountScreen() {
       };
       const extension = extensionByMimeType[contentType];
       if (!extension) {
-        Alert.alert(
+        notify(
           "Unsupported photo",
           "Choose a JPEG, PNG, or WebP image."
         );
@@ -232,7 +232,7 @@ export default function AccountScreen() {
       }
       const imageData = await imageResponse.arrayBuffer();
       if (imageData.byteLength > MAX_AVATAR_SIZE) {
-        Alert.alert("Photo too large", "Choose an image smaller than 5 MB.");
+        notify("Photo too large", "Choose an image smaller than 5 MB.");
         return;
       }
 
@@ -245,7 +245,7 @@ export default function AccountScreen() {
         });
 
       if (uploadError) {
-        Alert.alert("Photo upload failed", uploadError.message);
+        notify("Photo upload failed", uploadError.message);
         return;
       }
 
@@ -267,7 +267,7 @@ export default function AccountScreen() {
         const cleanupMessage = cleanupError
           ? ` The uploaded file could not be cleaned up: ${cleanupError.message}`
           : "";
-        Alert.alert(
+        notify(
           "Photo not saved",
           `${updateError.message}${cleanupMessage}`
         );
@@ -282,7 +282,7 @@ export default function AccountScreen() {
           .from(AVATAR_BUCKET)
           .remove([previousObjectPath]);
         if (removeError) {
-          Alert.alert(
+          notify(
             "Photo updated",
             `Your new photo is saved, but the previous photo could not be removed: ${removeError.message}`
           );
@@ -290,9 +290,9 @@ export default function AccountScreen() {
         }
       }
 
-      Alert.alert("Photo updated", "Your profile photo has been changed.");
+      notify("Photo updated", "Your profile photo has been changed.");
     } catch (error) {
-      Alert.alert("Photo upload failed", errorMessage(error));
+      notify("Photo upload failed", errorMessage(error));
     } finally {
       setUploadingAvatar(false);
     }
@@ -301,7 +301,7 @@ export default function AccountScreen() {
   async function handleSendPasswordResetEmail() {
     const email = user?.email?.trim();
     if (!email) {
-      Alert.alert("Email unavailable", "Add an email address to your account before requesting a password reset.");
+      notify("Email unavailable", "Add an email address to your account before requesting a password reset.");
       return;
     }
 
@@ -311,16 +311,16 @@ export default function AccountScreen() {
         redirectTo: Linking.createURL("reset-password"),
       });
       if (error) {
-        Alert.alert("Request failed", error.message);
+        notify("Request failed", error.message);
         return;
       }
 
-      Alert.alert(
+      notify(
         "Check your email",
         "If an account exists for this address, you'll receive a password reset link."
       );
     } catch (error) {
-      Alert.alert("Request failed", errorMessage(error));
+      notify("Request failed", errorMessage(error));
     } finally {
       setSendingPasswordReset(false);
     }
@@ -328,11 +328,11 @@ export default function AccountScreen() {
 
   async function handleChangePassword() {
     if (newPassword.length < 8) {
-      Alert.alert("Password too short", "Use at least 8 characters.");
+      notify("Password too short", "Use at least 8 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      Alert.alert("Passwords don't match", "Enter the same password twice.");
+      notify("Passwords don't match", "Enter the same password twice.");
       return;
     }
 
@@ -342,15 +342,15 @@ export default function AccountScreen() {
         password: newPassword,
       });
       if (error) {
-        Alert.alert("Password not changed", error.message);
+        notify("Password not changed", error.message);
         return;
       }
 
       setNewPassword("");
       setConfirmPassword("");
-      Alert.alert("Password changed", "Your new password is active.");
+      notify("Password changed", "Your new password is active.");
     } catch (error) {
-      Alert.alert("Password not changed", errorMessage(error));
+      notify("Password not changed", errorMessage(error));
     } finally {
       setSavingPassword(false);
     }
@@ -361,7 +361,7 @@ export default function AccountScreen() {
     try {
       const { error } = await supabase.functions.invoke("delete-account");
       if (error) {
-        Alert.alert("Account not deleted", error.message);
+        notify("Account not deleted", error.message);
         return;
       }
 
@@ -369,14 +369,14 @@ export default function AccountScreen() {
         scope: "local",
       });
       if (signOutError) {
-        Alert.alert(
+        notify(
           "Account deleted",
           `Your account was deleted, but this device could not clear the local session: ${signOutError.message}`
         );
         return;
       }
     } catch (error) {
-      Alert.alert("Account not deleted", errorMessage(error));
+      notify("Account not deleted", errorMessage(error));
     } finally {
       setDeletingAccount(false);
     }
@@ -405,9 +405,9 @@ export default function AccountScreen() {
   async function handleSignOut() {
     try {
       const { error } = await supabase.auth.signOut();
-      if (error) Alert.alert("Sign out failed", error.message);
+      if (error) notify("Sign out failed", error.message);
     } catch (error) {
-      Alert.alert("Sign out failed", errorMessage(error));
+      notify("Sign out failed", errorMessage(error));
     }
   }
 
