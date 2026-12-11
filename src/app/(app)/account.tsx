@@ -585,6 +585,10 @@ export default function AccountScreen() {
                 </Pressable>
               </View>
 
+
+            </>
+          )}
+
               <View style={styles.card}>
                 <Text style={styles.sectionTitle}>Session</Text>
                 <Text style={styles.helpText}>
@@ -618,8 +622,6 @@ export default function AccountScreen() {
                   </Text>
                 </Pressable>
               </View>
-            </>
-          )}
 
           <Text style={styles.userId}>Account ID: {user.id}</Text>
         </View>
