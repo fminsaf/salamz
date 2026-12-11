@@ -33,23 +33,23 @@ export default function SignUpScreen() {
     setFeedback(null);
     try {
       const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: {
-          display_name: name.trim(),
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            display_name: name.trim(),
+          },
         },
-      },
-    });
+      });
 
       if (error) {
         setFeedback({ title: "Registration failed", message: error.message, type: "error" });
         return;
       }
 
-    if (!data.session) {
-      setFeedback({ title: "Check your email", message: "We sent you a confirmation link. Confirm your email before signing in.", type: "success" });
-    }
+      if (!data.session) {
+        setFeedback({ title: "Check your email", message: "We sent you a confirmation link. Confirm your email before signing in.", type: "success" });
+      }
       // If email confirmation is disabled, the session automatically
       // moves the user into the authenticated app.
     } catch {
@@ -68,7 +68,7 @@ export default function SignUpScreen() {
         </Text>
 
         {feedback ? (
-          <View accessibilityRole={feedback.type === "error" ? "alert" : "status"} style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
+          <View accessibilityRole="alert" style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
             <Text style={styles.feedbackTitle}>{feedback.title}</Text>
             <Text style={styles.feedbackText}>{feedback.message}</Text>
           </View>
