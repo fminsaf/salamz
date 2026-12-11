@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,10 +15,11 @@ export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{ title: string; message: string; type: "error" | "success" } | null>(null);
 
   async function handleSignIn() {
     if (!email.trim() || !password) {
-      Alert.alert("Missing information", "Enter your email and password.");
+      setFeedback({ title: "Missing information", message: "Enter your email and password.", type: "error" });
       return;
     }
 
@@ -31,12 +31,13 @@ export default function SignInScreen() {
       });
 
       if (error) {
-        Alert.alert("Sign in failed", error.message);
+        setFeedback({ title: "Sign in failed", message: error.message, type: "error" });
         return;
       }
+      setFeedback(null);
       // Root route guards react to the auth state change; no manual navigation.
     } catch {
-      Alert.alert("Sign in failed", "Something went wrong. Please try again.");
+      setFeedback({ title: "Sign in failed", message: "Something went wrong. Please try again.", type: "error" });
     } finally {
       setLoading(false);
     }
@@ -53,6 +54,13 @@ export default function SignInScreen() {
         </View>
         <Text style={styles.title}>Welcome back.</Text>
         <Text style={styles.subtitle}>Sign in to connect with your neighbourhood.</Text>
+
+        {feedback ? (
+          <View accessibilityRole={feedback.type === "error" ? "alert" : "status"} style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
+            <Text style={styles.feedbackTitle}>{feedback.title}</Text>
+            <Text style={styles.feedbackText}>{feedback.message}</Text>
+          </View>
+        ) : null}
 
         <View style={styles.form}>
           <Text style={styles.label}>Email address</Text>
@@ -103,6 +111,11 @@ const styles = StyleSheet.create({
   logoText: { color: "#FFFFFF", fontSize: 31, fontWeight: "700" },
   title: { fontSize: 32, fontWeight: "700", color: "#173B30", letterSpacing: -1 },
   subtitle: { color: "#65746D", fontSize: 15, lineHeight: 23, marginTop: 10 },
+  feedback: { borderRadius: 12, borderWidth: 1, padding: 14, marginTop: 22 },
+  feedbackError: { backgroundColor: "#FFF4F2", borderColor: "#F0D8D5" },
+  feedbackSuccess: { backgroundColor: "#EFF8F1", borderColor: "#CFE6D4" },
+  feedbackTitle: { color: "#173B30", fontSize: 13, fontWeight: "700", marginBottom: 4 },
+  feedbackText: { color: "#4F6258", fontSize: 13, lineHeight: 19 },
   form: { marginTop: 36 },
   label: { color: "#315D4B", fontSize: 13, fontWeight: "600", marginBottom: 9 },
   input: { height: 54, borderRadius: 12, borderWidth: 1, borderColor: "#DFE7E0", backgroundColor: "#FFFFFF", paddingHorizontal: 15, fontSize: 15, color: "#173B30", marginBottom: 20 },
