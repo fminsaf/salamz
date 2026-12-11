@@ -1,7 +1,6 @@
 
 import { useState } from "react";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -16,21 +15,24 @@ export default function SignUpScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{ title: string; message: string; type: "error" | "success" } | null>(null);
 
   async function handleSignUp() {
     if (!name.trim() || !email.trim() || !password) {
-      Alert.alert("Missing information", "Please complete all fields.");
+      setFeedback({ title: "Missing information", message: "Please complete all fields.", type: "error" });
       return;
     }
 
     if (password.length < 8) {
-      Alert.alert("Weak password", "Use at least 8 characters.");
+      setFeedback({ title: "Weak password", message: "Use at least 8 characters.", type: "error" });
       return;
     }
 
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
+    setFeedback(null);
+    try {
+      const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
@@ -40,21 +42,21 @@ export default function SignUpScreen() {
       },
     });
 
-    setLoading(false);
-
-    if (error) {
-      Alert.alert("Registration failed", error.message);
-      return;
-    }
+      if (error) {
+        setFeedback({ title: "Registration failed", message: error.message, type: "error" });
+        return;
+      }
 
     if (!data.session) {
-      Alert.alert(
-        "Check your email",
-        "We sent you a confirmation link. Confirm your email before signing in."
-      );
+      setFeedback({ title: "Check your email", message: "We sent you a confirmation link. Confirm your email before signing in.", type: "success" });
     }
-    // If email confirmation is disabled, the session automatically
-    // moves the user into the authenticated app.
+      // If email confirmation is disabled, the session automatically
+      // moves the user into the authenticated app.
+    } catch {
+      setFeedback({ title: "Registration failed", message: "Something went wrong. Please try again.", type: "error" });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -64,6 +66,13 @@ export default function SignUpScreen() {
         <Text style={styles.subtitle}>
           Create your Salamz account.
         </Text>
+
+        {feedback ? (
+          <View accessibilityRole={feedback.type === "error" ? "alert" : "status"} style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
+            <Text style={styles.feedbackTitle}>{feedback.title}</Text>
+            <Text style={styles.feedbackText}>{feedback.message}</Text>
+          </View>
+        ) : null}
 
         <View style={styles.form}>
           <Text style={styles.label}>Your name</Text>
@@ -140,6 +149,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginTop: 10,
   },
+  feedback: { borderRadius: 12, borderWidth: 1, padding: 14, marginTop: 22 },
+  feedbackError: { backgroundColor: "#FFF4F2", borderColor: "#F0D8D5" },
+  feedbackSuccess: { backgroundColor: "#EFF8F1", borderColor: "#CFE6D4" },
+  feedbackTitle: { color: "#173B30", fontSize: 13, fontWeight: "700", marginBottom: 4 },
+  feedbackText: { color: "#4F6258", fontSize: 13, lineHeight: 19 },
   form: {
     marginTop: 32,
   },
