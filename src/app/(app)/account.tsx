@@ -68,6 +68,11 @@ export default function AccountScreen() {
   const [savingPassword, setSavingPassword] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [sendingPasswordReset, setSendingPasswordReset] = useState(false);
+  const [feedback, setFeedback] = useState<{ title: string; message: string; type: "error" | "success" } | null>(null);
+
+  function notify(title: string, message: string, type: "error" | "success" = "error") {
+    setFeedback({ title, message, type });
+  }
 
   useEffect(() => {
     let active = true;
@@ -144,7 +149,7 @@ export default function AccountScreen() {
     if (!userId) return;
     const name = displayName.trim();
     if (!name) {
-      Alert.alert("Name required", "Enter the name you want neighbours to see.");
+      notify("Name required", "Enter the name you want neighbours to see.");
       return;
     }
 
@@ -437,6 +442,13 @@ export default function AccountScreen() {
             Manage how neighbours see you and keep your account up to date.
           </Text>
 
+          {feedback ? (
+            <View accessibilityRole={feedback.type === "error" ? "alert" : "status"} style={[styles.feedback, feedback.type === "error" ? styles.feedbackError : styles.feedbackSuccess]}>
+              <Text style={styles.feedbackTitle}>{feedback.title}</Text>
+              <Text style={styles.feedbackText}>{feedback.message}</Text>
+            </View>
+          ) : null}
+
           {profileLoading ? (
             <ActivityIndicator
               style={styles.loading}
@@ -666,6 +678,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 24,
   },
+  feedback: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 16 },
+  feedbackError: { backgroundColor: "#FFF4F2", borderColor: "#F0D8D5" },
+  feedbackSuccess: { backgroundColor: "#EFF8F1", borderColor: "#CFE6D4" },
+  feedbackTitle: { color: "#173B30", fontSize: 13, fontWeight: "700", marginBottom: 4 },
+  feedbackText: { color: "#4F6258", fontSize: 13, lineHeight: 19 },
   loading: {
     marginTop: 48,
   },
