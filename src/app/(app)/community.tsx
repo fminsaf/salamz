@@ -1,77 +1,548 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useAuth } from "@/providers/auth-provider";
+import { supabase } from "@/utils/supabase";
+
+type Community = {
+  id: string;
+  name: string;
+  description: string;
+  location: string | null;
+  category: string;
+};
+
+type Membership = {
+  community_id: string;
+  role: "owner" | "moderator" | "member";
+};
+
+type CommunityPost = {
+  id: string;
+  content: string;
+  created_at: string;
+  author: { display_name: string | null } | null;
+};
+
+type Feedback = { message: string; tone: "success" | "error" } | null;
 
 export default function CommunityScreen() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [activeCommunityId, setActiveCommunityId] = useState<string | null>(null);
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [search, setSearch] = useState("");
+  const [draft, setDraft] = useState("");
+  const [communityName, setCommunityName] = useState("");
+  const [communityDescription, setCommunityDescription] = useState("");
+  const [communityLocation, setCommunityLocation] = useState("");
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [postsLoading, setPostsLoading] = useState(false);
+  const [busyCommunityId, setBusyCommunityId] = useState<string | null>(null);
+  const [posting, setPosting] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+
+  const joinedIds = useMemo(
+    () => new Set(memberships.map((membership) => membership.community_id)),
+    [memberships],
+  );
+  const activeCommunity = communities.find(
+    (community) => community.id === activeCommunityId,
+  );
+
+  const filteredCommunities = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return communities.filter((community) => {
+      if (joinedIds.has(community.id)) return false;
+      if (!query) return true;
+      return [community.name, community.description, community.location, community.category]
+        .some((value) => value?.toLowerCase().includes(query));
+    });
+  }, [communities, joinedIds, search]);
+
+  const loadCommunities = useCallback(async () => {
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const [communityResult, membershipResult] = await Promise.all([
+      supabase
+        .from("communities")
+        .select("id, name, description, location, category")
+        .order("name", { ascending: true }),
+      supabase
+        .from("community_memberships")
+        .select("community_id, role")
+        .eq("user_id", userId),
+    ]);
+
+    if (communityResult.error || membershipResult.error) {
+      setFeedback({
+        message: communityResult.error?.message ?? membershipResult.error?.message ?? "Could not load communities.",
+        tone: "error",
+      });
+      setLoading(false);
+      return;
+    }
+
+    const nextCommunities = (communityResult.data ?? []) as Community[];
+    const nextMemberships = (membershipResult.data ?? []) as Membership[];
+    setCommunities(nextCommunities);
+    setMemberships(nextMemberships);
+    setActiveCommunityId((current) => {
+      if (current && nextMemberships.some((membership) => membership.community_id === current)) {
+        return current;
+      }
+      return nextMemberships[0]?.community_id ?? null;
+    });
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    void loadCommunities();
+  }, [loadCommunities]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPosts() {
+      if (!activeCommunityId) {
+        setPosts([]);
+        setPostsLoading(false);
+        return;
+      }
+      setPosts([]);
+      setPostsLoading(true);
+      const { data, error } = await supabase
+        .from("community_posts")
+        .select("id, content, created_at, author:profiles!community_posts_author_id_fkey(display_name)")
+        .eq("community_id", activeCommunityId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (!cancelled) {
+        if (error) {
+          setFeedback({ message: error.message, tone: "error" });
+          setPosts([]);
+        } else {
+          setPosts((data ?? []) as CommunityPost[]);
+        }
+        setPostsLoading(false);
+      }
+    }
+
+    void loadPosts();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCommunityId]);
+
+  async function joinCommunity(community: Community) {
+    if (!userId) return;
+    setBusyCommunityId(community.id);
+    setFeedback(null);
+    const { error } = await supabase
+      .from("community_memberships")
+      .insert({ community_id: community.id, user_id: userId, role: "member" });
+
+    if (error) {
+      setFeedback({ message: error.message, tone: "error" });
+    } else {
+      setActiveCommunityId(community.id);
+      setFeedback({ message: `You joined ${community.name}.`, tone: "success" });
+      await loadCommunities();
+    }
+    setBusyCommunityId(null);
+  }
+
+  async function leaveCommunity(community: Community) {
+    if (!userId) return;
+    const membership = memberships.find((item) => item.community_id === community.id);
+    if (!membership || membership.role === "owner") return;
+    setBusyCommunityId(community.id);
+    setFeedback(null);
+    const { error } = await supabase
+      .from("community_memberships")
+      .delete()
+      .eq("community_id", community.id)
+      .eq("user_id", userId);
+
+    if (error) {
+      setFeedback({ message: error.message, tone: "error" });
+    } else {
+      setFeedback({ message: `You left ${community.name}.`, tone: "success" });
+      await loadCommunities();
+    }
+    setBusyCommunityId(null);
+  }
+
+  async function createCommunity() {
+    const name = communityName.trim();
+    if (name.length < 3) {
+      setFeedback({ message: "Community names must be at least 3 characters.", tone: "error" });
+      return;
+    }
+    setCreating(true);
+    setFeedback(null);
+    const { data, error } = await supabase.rpc("create_community", {
+      p_name: name,
+      p_description: communityDescription.trim(),
+      p_location: communityLocation.trim() || null,
+      p_category: "Neighbourhood",
+    });
+
+    if (error) {
+      setFeedback({ message: error.message, tone: "error" });
+    } else {
+      setCommunityName("");
+      setCommunityDescription("");
+      setCommunityLocation("");
+      setShowCreateForm(false);
+      setActiveCommunityId(data as string);
+      setFeedback({ message: "Your community has been created.", tone: "success" });
+      await loadCommunities();
+      setActiveCommunityId(data as string);
+    }
+    setCreating(false);
+  }
+
+  async function publishPost() {
+    const content = draft.trim();
+    if (!userId || !activeCommunityId || !content) return;
+    if (content.length > 2000) {
+      setFeedback({ message: "Posts can contain up to 2,000 characters.", tone: "error" });
+      return;
+    }
+    setPosting(true);
+    setFeedback(null);
+    const { error } = await supabase.from("community_posts").insert({
+      community_id: activeCommunityId,
+      author_id: userId,
+      content,
+    });
+
+    if (error) {
+      setFeedback({ message: error.message, tone: "error" });
+    } else {
+      setDraft("");
+      const { data } = await supabase
+        .from("community_posts")
+        .select("id, content, created_at, author:profiles!community_posts_author_id_fkey(display_name)")
+        .eq("community_id", activeCommunityId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      setPosts((data ?? []) as CommunityPost[]);
+    }
+    setPosting(false);
+  }
+
   return (
-    <View style={styles.screen}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>MEET YOUR NEIGHBOURS</Text>
-        <Text style={styles.title}>Community</Text>
+        <Text style={styles.eyebrow}>YOUR PEOPLE, YOUR PLACES</Text>
+        <Text style={styles.title}>Communities</Text>
         <Text style={styles.subtitle}>
-          A little closer to the people and places around you.
+          Join the communities that matter to you, and move between them whenever you like.
         </Text>
       </View>
 
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyTitle}>Your community is growing</Text>
-        <Text style={styles.emptyMessage}>
-          Neighbourhood groups and local connections will appear here.
+      {feedback ? (
+        <Text
+          accessibilityRole="alert"
+          style={[styles.feedback, feedback.tone === "error" ? styles.error : styles.success]}
+        >
+          {feedback.message}
         </Text>
+      ) : null}
+
+      <View style={styles.sectionHeader}>
+        <View>
+          <Text style={styles.sectionTitle}>Your communities</Text>
+          <Text style={styles.sectionHint}>Tap one to switch its feed.</Text>
+        </View>
+        <Text style={styles.count}>{memberships.length}</Text>
       </View>
-    </View>
+
+      {loading ? (
+        <ActivityIndicator color="#0A8754" style={styles.loader} />
+      ) : memberships.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.switcher}>
+          {communities
+            .filter((community) => joinedIds.has(community.id))
+            .map((community) => (
+              <Pressable
+                key={community.id}
+                onPress={() => setActiveCommunityId(community.id)}
+                style={[
+                  styles.communityTab,
+                  activeCommunityId === community.id && styles.communityTabActive,
+                ]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: activeCommunityId === community.id }}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.communityTabText,
+                    activeCommunityId === community.id && styles.communityTabTextActive,
+                  ]}
+                >
+                  {community.name}
+                </Text>
+              </Pressable>
+            ))}
+        </ScrollView>
+      ) : (
+        <View style={styles.emptyJoined}>
+          <Text style={styles.emptyTitle}>You haven’t joined a community yet</Text>
+          <Text style={styles.emptyMessage}>
+            Find a community below or create one for your neighbourhood.
+          </Text>
+        </View>
+      )}
+
+      {activeCommunity ? (
+        <View style={styles.activeCard}>
+          <View style={styles.activeHeading}>
+            <View style={styles.activeCopy}>
+              <Text style={styles.category}>{activeCommunity.category}</Text>
+              <Text style={styles.activeTitle}>{activeCommunity.name}</Text>
+              {activeCommunity.location ? (
+                <Text style={styles.location}>{activeCommunity.location}</Text>
+              ) : null}
+            </View>
+            {memberships.find((item) => item.community_id === activeCommunity.id)?.role !== "owner" ? (
+              <Pressable
+                onPress={() => void leaveCommunity(activeCommunity)}
+                disabled={busyCommunityId === activeCommunity.id}
+                style={styles.leaveButton}
+              >
+                <Text style={styles.leaveText}>
+                  {busyCommunityId === activeCommunity.id ? "…" : "Leave"}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+          {activeCommunity.description ? (
+            <Text style={styles.description}>{activeCommunity.description}</Text>
+          ) : null}
+
+          <View style={styles.composer}>
+            <Text style={styles.composerTitle}>Share with this community</Text>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder="Write something helpful…"
+              placeholderTextColor="#8A9891"
+              multiline
+              maxLength={2000}
+              textAlignVertical="top"
+              style={styles.postInput}
+              accessibilityLabel="Write a community post"
+            />
+            <View style={styles.composerFooter}>
+              <Text style={styles.characterCount}>{draft.length}/2000</Text>
+              <Pressable
+                onPress={() => void publishPost()}
+                disabled={!draft.trim() || posting}
+                style={[styles.primaryButton, (!draft.trim() || posting) && styles.buttonDisabled]}
+              >
+                {posting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Post</Text>}
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.feedHeader}>
+            <Text style={styles.sectionTitle}>Community feed</Text>
+            <Text style={styles.sectionHint}>Latest posts from members</Text>
+          </View>
+          {postsLoading ? (
+            <ActivityIndicator color="#0A8754" style={styles.loader} />
+          ) : posts.length ? (
+            posts.map((post) => (
+              <View key={post.id} style={styles.postCard}>
+                <Text style={styles.postAuthor}>{post.author?.display_name?.trim() || "Community member"}</Text>
+                <Text style={styles.postDate}>{new Date(post.created_at).toLocaleDateString()}</Text>
+                <Text style={styles.postContent}>{post.content}</Text>
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyFeed}>
+              <Text style={styles.emptyTitle}>A fresh start</Text>
+              <Text style={styles.emptyMessage}>There are no posts here yet. Start a helpful conversation.</Text>
+            </View>
+          )}
+        </View>
+      ) : null}
+
+      <View style={styles.discoverHeader}>
+        <View style={styles.discoverCopy}>
+          <Text style={styles.sectionTitle}>Discover communities</Text>
+          <Text style={styles.sectionHint}>Find a place to connect.</Text>
+        </View>
+        <Pressable onPress={() => setShowCreateForm((value) => !value)} style={styles.createToggle}>
+          <Text style={styles.createToggleText}>{showCreateForm ? "Cancel" : "+ Create"}</Text>
+        </Pressable>
+      </View>
+
+      {showCreateForm ? (
+        <View style={styles.formCard}>
+          <Text style={styles.formTitle}>Create a community</Text>
+          <TextInput
+            value={communityName}
+            onChangeText={setCommunityName}
+            placeholder="Community name"
+            placeholderTextColor="#8A9891"
+            maxLength={60}
+            style={styles.formInput}
+          />
+          <TextInput
+            value={communityDescription}
+            onChangeText={setCommunityDescription}
+            placeholder="What is this community about?"
+            placeholderTextColor="#8A9891"
+            maxLength={240}
+            multiline
+            style={[styles.formInput, styles.descriptionInput]}
+          />
+          <TextInput
+            value={communityLocation}
+            onChangeText={setCommunityLocation}
+            placeholder="Neighbourhood or city (optional)"
+            placeholderTextColor="#8A9891"
+            maxLength={80}
+            style={styles.formInput}
+          />
+          <Pressable
+            onPress={() => void createCommunity()}
+            disabled={creating}
+            style={[styles.primaryButton, styles.createButton, creating && styles.buttonDisabled]}
+          >
+            {creating ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Create community</Text>}
+          </Pressable>
+        </View>
+      ) : null}
+
+      <TextInput
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search by name, place or topic"
+        placeholderTextColor="#8A9891"
+        style={styles.searchInput}
+        accessibilityLabel="Search communities"
+      />
+
+      {loading ? null : filteredCommunities.length ? (
+        filteredCommunities.map((community) => (
+          <View key={community.id} style={styles.discoverCard}>
+            <View style={styles.discoverDetails}>
+              <Text style={styles.category}>{community.category}</Text>
+              <Text style={styles.discoverTitle}>{community.name}</Text>
+              {community.location ? <Text style={styles.location}>{community.location}</Text> : null}
+              {community.description ? <Text style={styles.description}>{community.description}</Text> : null}
+            </View>
+            <Pressable
+              onPress={() => void joinCommunity(community)}
+              disabled={busyCommunityId === community.id}
+              style={styles.joinButton}
+            >
+              {busyCommunityId === community.id ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.joinText}>Join</Text>
+              )}
+            </Pressable>
+          </View>
+        ))
+      ) : (
+        <View style={styles.emptyFeed}>
+          <Text style={styles.emptyTitle}>{search.trim() ? "No matches found" : "No communities to discover yet"}</Text>
+          <Text style={styles.emptyMessage}>
+            {search.trim()
+              ? "Try another name, place or topic."
+              : "Create the first community and invite others to join."}
+          </Text>
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#F7F8F5",
-    padding: 24,
-    paddingTop: 64,
-  },
-  header: {
-    width: "100%",
-    maxWidth: 520,
-    alignSelf: "center",
-  },
-  eyebrow: {
-    color: "#398365",
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1.4,
-  },
-  title: {
-    color: "#173B30",
-    fontSize: 30,
-    fontWeight: "700",
-    letterSpacing: -0.8,
-    marginTop: 10,
-  },
-  subtitle: {
-    color: "#65746D",
-    fontSize: 15,
-    lineHeight: 23,
-    marginTop: 8,
-  },
-  emptyState: {
-    width: "100%",
-    maxWidth: 520,
-    alignSelf: "center",
-    marginTop: 32,
-    padding: 22,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#E8EDE8",
-    backgroundColor: "#FFFFFF",
-  },
-  emptyTitle: {
-    color: "#173B30",
-    fontSize: 17,
-    fontWeight: "700",
-  },
-  emptyMessage: {
-    color: "#65746D",
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-  },
+  screen: { flex: 1, backgroundColor: "#F7F8F5" },
+  content: { padding: 22, paddingTop: 58, paddingBottom: 48, alignItems: "center" },
+  header: { width: "100%", maxWidth: 560, marginBottom: 28 },
+  eyebrow: { color: "#0A8754", fontSize: 11, fontWeight: "700", letterSpacing: 1.4 },
+  title: { color: "#28262C", fontSize: 31, fontWeight: "800", letterSpacing: -0.8, marginTop: 9 },
+  subtitle: { color: "#65746D", fontSize: 15, lineHeight: 23, marginTop: 8 },
+  feedback: { width: "100%", maxWidth: 560, padding: 12, borderRadius: 12, marginBottom: 18, overflow: "hidden" },
+  error: { color: "#9B2C2C", backgroundColor: "#FCE8E8" },
+  success: { color: "#176B45", backgroundColor: "#E4F5EA" },
+  sectionHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  sectionTitle: { color: "#28262C", fontSize: 18, fontWeight: "700" },
+  sectionHint: { color: "#7A8780", fontSize: 12, marginTop: 4 },
+  count: { color: "#0A8754", backgroundColor: "#E6F3EC", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
+  loader: { marginVertical: 24 },
+  switcher: { gap: 8, paddingVertical: 14 },
+  communityTab: { borderRadius: 22, borderWidth: 1, borderColor: "#DDE5DE", backgroundColor: "#FFFFFF", paddingHorizontal: 15, paddingVertical: 10, maxWidth: 210 },
+  communityTabActive: { backgroundColor: "#0A8754", borderColor: "#0A8754" },
+  communityTabText: { color: "#42534A", fontSize: 13, fontWeight: "600" },
+  communityTabTextActive: { color: "#FFFFFF" },
+  emptyJoined: { width: "100%", maxWidth: 560, backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E5EBE5", padding: 18, marginTop: 14 },
+  emptyTitle: { color: "#28262C", fontSize: 15, fontWeight: "700" },
+  emptyMessage: { color: "#718078", fontSize: 13, lineHeight: 20, marginTop: 6 },
+  activeCard: { width: "100%", maxWidth: 560, marginTop: 12 },
+  activeHeading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+  activeCopy: { flex: 1 },
+  category: { color: "#0A8754", fontSize: 10, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase" },
+  activeTitle: { color: "#28262C", fontSize: 22, fontWeight: "800", marginTop: 5 },
+  location: { color: "#718078", fontSize: 12, marginTop: 4 },
+  description: { color: "#68776F", fontSize: 13, lineHeight: 19, marginTop: 7 },
+  leaveButton: { borderWidth: 1, borderColor: "#DCE5DE", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
+  leaveText: { color: "#65746D", fontSize: 12, fontWeight: "600" },
+  composer: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 16, padding: 15, marginTop: 18 },
+  composerTitle: { color: "#28262C", fontSize: 14, fontWeight: "700" },
+  postInput: { minHeight: 76, color: "#28262C", fontSize: 14, paddingTop: 12, paddingBottom: 8 },
+  composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  characterCount: { color: "#8A9891", fontSize: 11 },
+  primaryButton: { backgroundColor: "#0A8754", borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, alignItems: "center", justifyContent: "center", minHeight: 38 },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  buttonDisabled: { opacity: 0.55 },
+  feedHeader: { marginTop: 24, marginBottom: 10 },
+  postCard: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
+  postAuthor: { color: "#28262C", fontSize: 13, fontWeight: "700" },
+  postDate: { color: "#8A9891", fontSize: 10, marginTop: 3 },
+  postContent: { color: "#44534B", fontSize: 14, lineHeight: 21, marginTop: 10 },
+  emptyFeed: { width: "100%", backgroundColor: "#FFFFFF", borderRadius: 15, borderWidth: 1, borderColor: "#E5EBE5", padding: 17, marginTop: 12 },
+  discoverHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 32, marginBottom: 14 },
+  discoverCopy: { flex: 1 },
+  createToggle: { backgroundColor: "#E6F3EC", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
+  createToggleText: { color: "#0A8754", fontSize: 12, fontWeight: "700" },
+  formCard: { width: "100%", maxWidth: 560, backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 14, gap: 10 },
+  formTitle: { color: "#28262C", fontSize: 15, fontWeight: "700", marginBottom: 2 },
+  formInput: { borderWidth: 1, borderColor: "#DDE5DE", borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, color: "#28262C", fontSize: 14 },
+  descriptionInput: { minHeight: 72, textAlignVertical: "top" },
+  createButton: { marginTop: 2 },
+  searchInput: { width: "100%", maxWidth: 560, borderWidth: 1, borderColor: "#DDE5DE", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: "#28262C", fontSize: 14, backgroundColor: "#FFFFFF", marginBottom: 8 },
+  discoverCard: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5EBE5", borderRadius: 15, padding: 14, marginTop: 9 },
+  discoverDetails: { flex: 1 },
+  discoverTitle: { color: "#28262C", fontSize: 15, fontWeight: "700", marginTop: 5 },
+  joinButton: { minWidth: 66, minHeight: 36, borderRadius: 18, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
+  joinText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 });
