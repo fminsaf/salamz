@@ -32,7 +32,7 @@ Use the Expo Go app or a development build to run Salamz on a device.
 ## Profile and account setup
 
 Apply the SQL migrations in `supabase/migrations` to create the profile and
-avatar storage policies. Deploy the authenticated account-deletion function
+avatar and community-post image storage policies. Deploy the authenticated account-deletion function
 with the Supabase CLI:
 
 ```bash
