@@ -1,3 +1,10 @@
+import { useAuth } from "@/providers/auth-provider";
+import {
+  POST_TYPES,
+  type PostType
+} from "@/utils/community-post-types";
+import { supabase } from "@/utils/supabase";
+import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -9,17 +16,19 @@ import {
   TextInput,
   View,
 } from "react-native";
-import * as ImagePicker from "expo-image-picker";
-import { useAuth } from "@/providers/auth-provider";
-import {
-  POST_TYPES,
-  getPostTypeLabel,
-  type PostType,
-} from "@/utils/community-post-types";
-import { supabase } from "@/utils/supabase";
 
 const POST_IMAGE_BUCKET = "community-post-images";
 const MAX_POST_IMAGE_SIZE = 5 * 1024 * 1024;
+const POST_TYPES = [
+  { value: "regular", label: "Regular post" },
+  { value: "help_request", label: "Asking for help" },
+  { value: "help_offer", label: "Offering help" },
+  { value: "lend", label: "Lending something" },
+  { value: "borrow", label: "Looking to borrow" },
+  { value: "event", label: "Local event" },
+] as const;
+
+type PostType = (typeof POST_TYPES)[number]["value"];
 
 type Community = {
   id: string;
@@ -376,6 +385,8 @@ export default function CommunityScreen() {
       setDraft("");
       setPostType("regular");
       setPendingImage(null);
+      setPosts(await loadCommunityPosts(activeCommunityId));
+      setPosts(await loadCommunityPosts(activeCommunityId));
       try {
         setPosts(await loadCommunityPosts(activeCommunityId));
       } catch {
@@ -577,7 +588,7 @@ export default function CommunityScreen() {
                 </Text>
                 <Text style={styles.postDate}>{new Date(post.created_at).toLocaleDateString()}</Text>
                 <Text style={styles.postTypeBadge}>
-                  {getPostTypeLabel(post.post_type)}
+                  {POST_TYPES.find((type) => type.value === post.post_type)?.label ?? "Regular post"}
                 </Text>
                 <Text style={styles.postContent}>{post.content}</Text>
                 {post.image_url ? (
