@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,8 +9,22 @@ import {
   TextInput,
   View,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
+
+const POST_IMAGE_BUCKET = "community-post-images";
+const MAX_POST_IMAGE_SIZE = 5 * 1024 * 1024;
+const POST_TYPES = [
+  { value: "regular", label: "Regular post" },
+  { value: "help_request", label: "Asking for help" },
+  { value: "help_offer", label: "Offering help" },
+  { value: "lend", label: "Lending something" },
+  { value: "borrow", label: "Looking to borrow" },
+  { value: "event", label: "Local event" },
+] as const;
+
+type PostType = (typeof POST_TYPES)[number]["value"];
 
 type Community = {
   id: string;
@@ -27,11 +42,43 @@ type Membership = {
 type CommunityPost = {
   id: string;
   content: string;
+  post_type: PostType;
+  image_path: string | null;
+  image_url: string | null;
   created_at: string;
-  author: { display_name: string | null } | null;
+  author: { display_name: string | null } | { display_name: string | null }[] | null;
+};
+
+type PendingImage = {
+  uri: string;
+  mimeType: string | null;
+  fileSize: number | null;
 };
 
 type Feedback = { message: string; tone: "success" | "error" } | null;
+
+async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]> {
+  const { data, error } = await supabase
+    .from("community_posts")
+    .select("id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(display_name)")
+    .eq("community_id", communityId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) throw error;
+
+  const posts = (data ?? []) as Omit<CommunityPost, "image_url">[];
+  return Promise.all(
+    posts.map(async (post) => {
+      if (!post.image_path) return { ...post, image_url: null };
+      const { data: image, error: imageError } = await supabase.storage
+        .from(POST_IMAGE_BUCKET)
+        .createSignedUrl(post.image_path, 60 * 60);
+      if (imageError) throw imageError;
+      return { ...post, image_url: image.signedUrl };
+    }),
+  );
+}
 
 export default function CommunityScreen() {
   const { session } = useAuth();
@@ -42,6 +89,8 @@ export default function CommunityScreen() {
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
+  const [postType, setPostType] = useState<PostType>("regular");
+  const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
   const [communityName, setCommunityName] = useState("");
   const [communityDescription, setCommunityDescription] = useState("");
   const [communityLocation, setCommunityLocation] = useState("");
@@ -73,10 +122,8 @@ export default function CommunityScreen() {
 
   const loadCommunities = useCallback(async () => {
     if (!userId) {
-      setLoading(false);
       return;
     }
-    setLoading(true);
     const [communityResult, membershipResult] = await Promise.all([
       supabase
         .from("communities")
@@ -111,7 +158,7 @@ export default function CommunityScreen() {
   }, [userId]);
 
   useEffect(() => {
-    void loadCommunities();
+    void Promise.resolve().then(loadCommunities);
   }, [loadCommunities]);
 
   useEffect(() => {
@@ -125,21 +172,21 @@ export default function CommunityScreen() {
       }
       setPosts([]);
       setPostsLoading(true);
-      const { data, error } = await supabase
-        .from("community_posts")
-        .select("id, content, created_at, author:profiles!community_posts_author_id_fkey(display_name)")
-        .eq("community_id", activeCommunityId)
-        .order("created_at", { ascending: false })
-        .limit(50);
-
-      if (!cancelled) {
-        if (error) {
-          setFeedback({ message: error.message, tone: "error" });
+      try {
+        const nextPosts = await loadCommunityPosts(activeCommunityId);
+        if (!cancelled) setPosts(nextPosts);
+      } catch (error) {
+        if (!cancelled) {
+          setFeedback({
+            message: error instanceof Error ? error.message : "Could not load posts.",
+            tone: "error",
+          });
           setPosts([]);
-        } else {
-          setPosts((data ?? []) as CommunityPost[]);
         }
+      } finally {
+        if (!cancelled) {
         setPostsLoading(false);
+        }
       }
     }
 
@@ -218,6 +265,49 @@ export default function CommunityScreen() {
     setCreating(false);
   }
 
+  async function choosePostImage() {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+      if (result.canceled) return;
+
+      const asset = result.assets[0];
+      if (!asset) {
+        setFeedback({ message: "Could not read the selected image.", tone: "error" });
+        return;
+      }
+      if (asset.fileSize && asset.fileSize > MAX_POST_IMAGE_SIZE) {
+        setFeedback({ message: "Choose an image smaller than 5 MB.", tone: "error" });
+        return;
+      }
+
+      const mimeType = asset.mimeType ?? "image/jpeg";
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
+        setFeedback({
+          message: "Choose a JPEG, PNG, or WebP image.",
+          tone: "error",
+        });
+        return;
+      }
+
+      setPendingImage({
+        uri: asset.uri,
+        mimeType,
+        fileSize: asset.fileSize ?? null,
+      });
+      setFeedback(null);
+    } catch (error) {
+      setFeedback({
+        message: error instanceof Error ? error.message : "Could not select an image.",
+        tone: "error",
+      });
+    }
+  }
+
   async function publishPost() {
     const content = draft.trim();
     if (!userId || !activeCommunityId || !content) return;
@@ -227,25 +317,77 @@ export default function CommunityScreen() {
     }
     setPosting(true);
     setFeedback(null);
-    const { error } = await supabase.from("community_posts").insert({
-      community_id: activeCommunityId,
-      author_id: userId,
-      content,
-    });
+    let uploadedImagePath: string | null = null;
+    try {
+      if (pendingImage) {
+        const mimeType = pendingImage.mimeType ?? "image/jpeg";
+        const extensions: Record<string, string> = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+        };
+        const extension = extensions[mimeType];
+        if (!extension) {
+          setFeedback({
+            message: "Choose a JPEG, PNG, or WebP image.",
+            tone: "error",
+          });
+          return;
+        }
 
-    if (error) {
-      setFeedback({ message: error.message, tone: "error" });
-    } else {
+        const imageResponse = await fetch(pendingImage.uri);
+        if (!imageResponse.ok) {
+          throw new Error("Could not read the selected image.");
+        }
+        const imageData = await imageResponse.arrayBuffer();
+        if (imageData.byteLength > MAX_POST_IMAGE_SIZE) {
+          setFeedback({ message: "Choose an image smaller than 5 MB.", tone: "error" });
+          return;
+        }
+
+        uploadedImagePath = `${activeCommunityId}/${userId}/post-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from(POST_IMAGE_BUCKET)
+          .upload(uploadedImagePath, imageData, {
+            contentType: mimeType,
+            upsert: false,
+          });
+
+        if (uploadError) throw uploadError;
+      }
+
+      const { error } = await supabase.from("community_posts").insert({
+        community_id: activeCommunityId,
+        author_id: userId,
+        content,
+        post_type: postType,
+        image_path: uploadedImagePath,
+      });
+
+      if (error) {
+        if (uploadedImagePath) {
+          const { error: cleanupError } = await supabase.storage
+            .from(POST_IMAGE_BUCKET)
+            .remove([uploadedImagePath]);
+          if (cleanupError) {
+            throw new Error(`${error.message} Uploaded image cleanup failed: ${cleanupError.message}`);
+          }
+        }
+        throw error;
+      }
+
       setDraft("");
-      const { data } = await supabase
-        .from("community_posts")
-        .select("id, content, created_at, author:profiles!community_posts_author_id_fkey(display_name)")
-        .eq("community_id", activeCommunityId)
-        .order("created_at", { ascending: false })
-        .limit(50);
-      setPosts((data ?? []) as CommunityPost[]);
+      setPostType("regular");
+      setPendingImage(null);
+      setPosts(await loadCommunityPosts(activeCommunityId));
+    } catch (error) {
+      setFeedback({
+        message: error instanceof Error ? error.message : "Could not publish post.",
+        tone: "error",
+      });
+    } finally {
+      setPosting(false);
     }
-    setPosting(false);
   }
 
   return (
@@ -345,6 +487,30 @@ export default function CommunityScreen() {
 
           <View style={styles.composer}>
             <Text style={styles.composerTitle}>Share with this community</Text>
+            <Text style={styles.postTypeLabel}>What kind of post is this?</Text>
+            <View style={styles.postTypeList}>
+              {POST_TYPES.map((type) => (
+                <Pressable
+                  key={type.value}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: postType === type.value }}
+                  onPress={() => setPostType(type.value)}
+                  style={[
+                    styles.postTypeChip,
+                    postType === type.value && styles.postTypeChipSelected,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.postTypeText,
+                      postType === type.value && styles.postTypeTextSelected,
+                    ]}
+                  >
+                    {type.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
             <TextInput
               value={draft}
               onChangeText={setDraft}
@@ -356,8 +522,33 @@ export default function CommunityScreen() {
               style={styles.postInput}
               accessibilityLabel="Write a community post"
             />
+            {pendingImage ? (
+              <View style={styles.pendingImageWrap}>
+                <Image source={{ uri: pendingImage.uri }} style={styles.pendingImage} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove attached image"
+                  onPress={() => setPendingImage(null)}
+                  style={styles.removeImageButton}
+                >
+                  <Text style={styles.removeImageText}>Remove image</Text>
+                </Pressable>
+              </View>
+            ) : null}
             <View style={styles.composerFooter}>
-              <Text style={styles.characterCount}>{draft.length}/2000</Text>
+              <View style={styles.composerActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => void choosePostImage()}
+                  disabled={posting}
+                  style={styles.attachImageButton}
+                >
+                  <Text style={styles.attachImageText}>
+                    {pendingImage ? "Change image" : "Add image"}
+                  </Text>
+                </Pressable>
+                <Text style={styles.characterCount}>{draft.length}/2000</Text>
+              </View>
               <Pressable
                 onPress={() => void publishPost()}
                 disabled={!draft.trim() || posting}
@@ -377,9 +568,22 @@ export default function CommunityScreen() {
           ) : posts.length ? (
             posts.map((post) => (
               <View key={post.id} style={styles.postCard}>
-                <Text style={styles.postAuthor}>{post.author?.display_name?.trim() || "Community member"}</Text>
+                <Text style={styles.postAuthor}>
+                  {(Array.isArray(post.author) ? post.author[0] : post.author)?.display_name?.trim() || "Community member"}
+                </Text>
                 <Text style={styles.postDate}>{new Date(post.created_at).toLocaleDateString()}</Text>
+                <Text style={styles.postTypeBadge}>
+                  {POST_TYPES.find((type) => type.value === post.post_type)?.label ?? "Regular post"}
+                </Text>
                 <Text style={styles.postContent}>{post.content}</Text>
+                {post.image_url ? (
+                  <Image
+                    accessibilityLabel="Post attachment"
+                    source={{ uri: post.image_url }}
+                    style={styles.postImage}
+                    resizeMode="cover"
+                  />
+                ) : null}
               </View>
             ))
           ) : (
@@ -518,9 +722,22 @@ const styles = StyleSheet.create({
   leaveText: { color: "#65746D", fontSize: 12, fontWeight: "600" },
   composer: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 16, padding: 15, marginTop: 18 },
   composerTitle: { color: "#28262C", fontSize: 14, fontWeight: "700" },
+  postTypeLabel: { color: "#65746D", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 9 },
+  postTypeList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  postTypeChip: { borderRadius: 18, borderWidth: 1, borderColor: "#DDE5DE", backgroundColor: "#FFFFFF", paddingHorizontal: 12, paddingVertical: 8 },
+  postTypeChipSelected: { backgroundColor: "#E6F3EC", borderColor: "#0A8754" },
+  postTypeText: { color: "#65746D", fontSize: 12, fontWeight: "600" },
+  postTypeTextSelected: { color: "#0A8754" },
   postInput: { minHeight: 76, color: "#28262C", fontSize: 14, paddingTop: 12, paddingBottom: 8 },
   composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  composerActions: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
+  attachImageButton: { paddingVertical: 8 },
+  attachImageText: { color: "#0A8754", fontSize: 12, fontWeight: "700" },
   characterCount: { color: "#8A9891", fontSize: 11 },
+  pendingImageWrap: { marginBottom: 12 },
+  pendingImage: { width: "100%", height: 190, borderRadius: 12, backgroundColor: "#E9F0EA" },
+  removeImageButton: { alignSelf: "flex-start", paddingVertical: 8 },
+  removeImageText: { color: "#9B2C2C", fontSize: 12, fontWeight: "600" },
   primaryButton: { backgroundColor: "#0A8754", borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, alignItems: "center", justifyContent: "center", minHeight: 38 },
   primaryButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   buttonDisabled: { opacity: 0.55 },
@@ -528,7 +745,9 @@ const styles = StyleSheet.create({
   postCard: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
   postAuthor: { color: "#28262C", fontSize: 13, fontWeight: "700" },
   postDate: { color: "#8A9891", fontSize: 10, marginTop: 3 },
+  postTypeBadge: { color: "#0A8754", backgroundColor: "#E6F3EC", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
   postContent: { color: "#44534B", fontSize: 14, lineHeight: 21, marginTop: 10 },
+  postImage: { width: "100%", height: 220, borderRadius: 12, marginTop: 12, backgroundColor: "#E9F0EA" },
   emptyFeed: { width: "100%", backgroundColor: "#FFFFFF", borderRadius: 15, borderWidth: 1, borderColor: "#E5EBE5", padding: 17, marginTop: 12 },
   discoverHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 32, marginBottom: 14 },
   discoverCopy: { flex: 1 },
