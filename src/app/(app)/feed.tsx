@@ -1,3 +1,11 @@
+import { useAuth } from "@/providers/auth-provider";
+import {
+  POST_TYPES,
+  getPostTypeLabel,
+  type PostType,
+} from "@/utils/community-post-types";
+import { supabase } from "@/utils/supabase";
+import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -6,16 +14,8 @@ import {
   SectionList,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
-import { router } from "expo-router";
-import { useAuth } from "@/providers/auth-provider";
-import {
-  POST_TYPES,
-  getPostTypeLabel,
-  type PostType,
-} from "@/utils/community-post-types";
-import { supabase } from "@/utils/supabase";
 
 const POST_IMAGE_BUCKET = "community-post-images";
 
@@ -77,6 +77,7 @@ export default function FeedScreen() {
         const { data, error } = await supabase
           .from("community_posts")
           .select(
+            "id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(id, display_name), community:communities!community_posts_community_id_fkey(name)",
             "id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(id, display_name), community:communities!community_posts_community_id_fkey(name)",
           )
           .order("created_at", { ascending: false })
@@ -157,6 +158,19 @@ export default function FeedScreen() {
           <View style={styles.postCard}>
             <View style={styles.postMeta}>
               <View style={styles.postMetaText}>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/profile/[userId]",
+                      params: { userId: firstRelation(item.author)?.id ?? "" },
+                    })
+                  }
+                  disabled={!firstRelation(item.author)?.id}
+                  style={styles.authorButton}
+                >
+                  <Text style={styles.postAuthor}>{authorName}</Text>
+                </Pressable>
                 <Pressable
                   accessibilityRole="link"
                   onPress={() =>
@@ -313,6 +327,11 @@ const styles = StyleSheet.create({
   },
   postMetaText: {
     flex: 1,
+  },
+  authorButton: {
+    alignSelf: "flex-start",
+    minHeight: 28,
+    justifyContent: "center",
   },
   authorButton: {
     alignSelf: "flex-start",
