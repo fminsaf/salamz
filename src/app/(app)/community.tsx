@@ -69,7 +69,9 @@ async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]>
       const { data: image, error: imageError } = await supabase.storage
         .from(POST_IMAGE_BUCKET)
         .createSignedUrl(post.image_path, 60 * 60);
-      if (imageError) throw imageError;
+      if (imageError || !image) {
+        return { ...post, image_url: null };
+      }
       return { ...post, image_url: image.signedUrl };
     }),
   );
@@ -374,7 +376,14 @@ export default function CommunityScreen() {
       setDraft("");
       setPostType("regular");
       setPendingImage(null);
-      setPosts(await loadCommunityPosts(activeCommunityId));
+      try {
+        setPosts(await loadCommunityPosts(activeCommunityId));
+      } catch {
+        setFeedback({
+          message: "Your post was published, but the feed could not be refreshed. Please refresh the community feed.",
+          tone: "error",
+        });
+      }
     } catch (error) {
       setFeedback({
         message: error instanceof Error ? error.message : "Could not publish post.",
