@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Pressable,
   SectionList,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { router } from "expo-router";
 import { useAuth } from "@/providers/auth-provider";
 import {
   POST_TYPES,
@@ -26,7 +28,7 @@ type FeedPost = {
   image_path: string | null;
   image_url: string | null;
   created_at: string;
-  author: Relation<{ display_name: string | null }>;
+  author: Relation<{ id: string; display_name: string | null }>;
   community: Relation<{ name: string }>;
 };
 
@@ -75,7 +77,7 @@ export default function FeedScreen() {
         const { data, error } = await supabase
           .from("community_posts")
           .select(
-            "id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(display_name), community:communities!community_posts_community_id_fkey(name)",
+            "id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(id, display_name), community:communities!community_posts_community_id_fkey(name)",
           )
           .order("created_at", { ascending: false })
           .limit(100);
@@ -155,7 +157,19 @@ export default function FeedScreen() {
           <View style={styles.postCard}>
             <View style={styles.postMeta}>
               <View style={styles.postMetaText}>
-                <Text style={styles.postAuthor}>{authorName}</Text>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/profile/[userId]",
+                      params: { userId: firstRelation(item.author)?.id ?? "" },
+                    })
+                  }
+                  disabled={!firstRelation(item.author)?.id}
+                  style={styles.authorButton}
+                >
+                  <Text style={styles.postAuthor}>{authorName}</Text>
+                </Pressable>
                 <Text style={styles.postCommunity}>{communityName}</Text>
               </View>
               <Text style={styles.postDate}>{formatPostDate(item.created_at)}</Text>
@@ -299,6 +313,11 @@ const styles = StyleSheet.create({
   },
   postMetaText: {
     flex: 1,
+  },
+  authorButton: {
+    alignSelf: "flex-start",
+    minHeight: 28,
+    justifyContent: "center",
   },
   postAuthor: {
     color: "#173B30",

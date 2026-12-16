@@ -15,6 +15,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import * as Linking from "expo-linking";
 import * as ImagePicker from "expo-image-picker";
+import { router } from "expo-router";
 import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
 
@@ -473,6 +474,22 @@ export default function AccountScreen() {
             <>
               <View style={styles.card}>
                 <Text style={styles.sectionTitle}>Your profile</Text>
+                <Pressable
+                  accessibilityRole="link"
+                  style={styles.publicProfileButton}
+                  onPress={() => {
+                    if (userId) {
+                      router.push({
+                        pathname: "/profile/[userId]",
+                        params: { userId },
+                      });
+                    }
+                  }}
+                >
+                  <Text style={styles.publicProfileButtonText}>
+                    View public profile
+                  </Text>
+                </Pressable>
                 <View style={styles.avatarRow}>
                   {profile?.avatar_url ? (
                     <Image
@@ -701,6 +718,18 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     marginBottom: 20,
+  },
+  publicProfileButton: {
+    alignSelf: "flex-start",
+    minHeight: 44,
+    justifyContent: "center",
+    marginTop: -12,
+    marginBottom: 12,
+  },
+  publicProfileButtonText: {
+    color: "#398365",
+    fontSize: 14,
+    fontWeight: "700",
   },
   avatarRow: {
     flexDirection: "row",
