@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/providers/auth-provider";
 import {
@@ -41,7 +42,7 @@ type CommunityPost = {
   image_path: string | null;
   image_url: string | null;
   created_at: string;
-  author: { display_name: string | null } | { display_name: string | null }[] | null;
+  author: { id: string; display_name: string | null } | { id: string; display_name: string | null }[] | null;
 };
 
 type PendingImage = {
@@ -55,7 +56,7 @@ type Feedback = { message: string; tone: "success" | "error" } | null;
 async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]> {
   const { data, error } = await supabase
     .from("community_posts")
-    .select("id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(display_name)")
+    .select("id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(id, display_name)")
     .eq("community_id", communityId)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -563,9 +564,23 @@ export default function CommunityScreen() {
           ) : posts.length ? (
             posts.map((post) => (
               <View key={post.id} style={styles.postCard}>
-                <Text style={styles.postAuthor}>
-                  {(Array.isArray(post.author) ? post.author[0] : post.author)?.display_name?.trim() || "Community member"}
-                </Text>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => {
+                    const author = Array.isArray(post.author) ? post.author[0] : post.author;
+                    if (author?.id) {
+                      router.push({
+                        pathname: "/profile/[userId]",
+                        params: { userId: author.id },
+                      });
+                    }
+                  }}
+                  style={styles.authorButton}
+                >
+                  <Text style={styles.postAuthor}>
+                    {(Array.isArray(post.author) ? post.author[0] : post.author)?.display_name?.trim() || "Community member"}
+                  </Text>
+                </Pressable>
                 <Text style={styles.postDate}>{new Date(post.created_at).toLocaleDateString()}</Text>
                 <Text style={styles.postTypeBadge}>
                   {getPostTypeLabel(post.post_type)}
@@ -738,6 +753,7 @@ const styles = StyleSheet.create({
   buttonDisabled: { opacity: 0.55 },
   feedHeader: { marginTop: 24, marginBottom: 10 },
   postCard: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
+  authorButton: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
   postAuthor: { color: "#28262C", fontSize: 13, fontWeight: "700" },
   postDate: { color: "#8A9891", fontSize: 10, marginTop: 3 },
   postTypeBadge: { color: "#0A8754", backgroundColor: "#E6F3EC", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
