@@ -170,19 +170,6 @@ export default function FeedScreen() {
                 >
                   <Text style={styles.postAuthor}>{authorName}</Text>
                 </Pressable>
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/profile/[userId]",
-                      params: { userId: firstRelation(item.author)?.id ?? "" },
-                    })
-                  }
-                  disabled={!firstRelation(item.author)?.id}
-                  style={styles.authorButton}
-                >
-                  <Text style={styles.postAuthor}>{authorName}</Text>
-                </Pressable>
                 <Text style={styles.postCommunity}>{communityName}</Text>
               </View>
               <Text style={styles.postDate}>{formatPostDate(item.created_at)}</Text>
