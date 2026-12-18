@@ -78,7 +78,6 @@ export default function FeedScreen() {
           .from("community_posts")
           .select(
             "id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(id, display_name), community:communities!community_posts_community_id_fkey(name)",
-            "id, content, post_type, image_path, created_at, author:profiles!community_posts_author_id_fkey(id, display_name), community:communities!community_posts_community_id_fkey(name)",
           )
           .order("created_at", { ascending: false })
           .limit(100);
@@ -327,11 +326,6 @@ const styles = StyleSheet.create({
   },
   postMetaText: {
     flex: 1,
-  },
-  authorButton: {
-    alignSelf: "flex-start",
-    minHeight: 28,
-    justifyContent: "center",
   },
   authorButton: {
     alignSelf: "flex-start",

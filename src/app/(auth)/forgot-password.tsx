@@ -42,7 +42,7 @@ export default function ForgotPasswordScreen() {
     <View style={styles.screen}>
       <View style={styles.content}>
         <Text style={styles.title}>Reset your password</Text>
-        <Text style={styles.subtitle}>Enter your account email and we'll send you a reset link.</Text>
+        <Text style={styles.subtitle}>Enter your account email and we&apos;ll send you a reset link.</Text>
         <TextInput
           style={styles.input}
           value={email}

@@ -19,16 +19,6 @@ import {
 
 const POST_IMAGE_BUCKET = "community-post-images";
 const MAX_POST_IMAGE_SIZE = 5 * 1024 * 1024;
-const POST_TYPES = [
-  { value: "regular", label: "Regular post" },
-  { value: "help_request", label: "Asking for help" },
-  { value: "help_offer", label: "Offering help" },
-  { value: "lend", label: "Lending something" },
-  { value: "borrow", label: "Looking to borrow" },
-  { value: "event", label: "Local event" },
-] as const;
-
-type PostType = (typeof POST_TYPES)[number]["value"];
 
 type Community = {
   id: string;
