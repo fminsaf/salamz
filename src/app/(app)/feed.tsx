@@ -29,6 +29,7 @@ type FeedPost = {
   image_url: string | null;
   created_at: string;
   author: Relation<{ id: string; display_name: string | null }>;
+  author: Relation<{ display_name: string | null }>;
   community: Relation<{ name: string }>;
 };
 

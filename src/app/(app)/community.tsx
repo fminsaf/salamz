@@ -70,7 +70,9 @@ async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]>
       const { data: image, error: imageError } = await supabase.storage
         .from(POST_IMAGE_BUCKET)
         .createSignedUrl(post.image_path, 60 * 60);
-      if (imageError) throw imageError;
+      if (imageError || !image) {
+        return { ...post, image_url: null };
+      }
       return { ...post, image_url: image.signedUrl };
     }),
   );
