@@ -5,6 +5,7 @@ import {
   type PostType,
 } from "@/utils/community-post-types";
 import { supabase } from "@/utils/supabase";
+import { CommunityPostComments } from "@/components/community-post-comments";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -183,6 +184,7 @@ export default function FeedScreen() {
                 resizeMode="cover"
               />
             ) : null}
+            <CommunityPostComments postId={item.id} />
           </View>
         );
       }}
