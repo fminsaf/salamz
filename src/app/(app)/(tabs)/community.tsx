@@ -4,6 +4,7 @@ import {
   type PostType
 } from "@/utils/community-post-types";
 import { supabase } from "@/utils/supabase";
+import { base64ToArrayBuffer } from "@/utils/image-upload";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -44,8 +45,8 @@ type CommunityPost = {
 };
 
 type PendingImage = {
-  uri: string;
-  mimeType: string | null;
+  base64: string;
+  mimeType: string;
   fileSize: number | null;
 };
 
@@ -268,6 +269,7 @@ export default function CommunityScreen() {
         allowsEditing: true,
         aspect: [4, 3],
         quality: 0.8,
+        base64: true,
       });
       if (result.canceled) return;
 
@@ -290,8 +292,12 @@ export default function CommunityScreen() {
         return;
       }
 
+      if (!asset.base64) {
+        setFeedback({ message: "Could not read the selected image. Please choose it again.", tone: "error" });
+        return;
+      }
       setPendingImage({
-        uri: asset.uri,
+        base64: asset.base64,
         mimeType,
         fileSize: asset.fileSize ?? null,
       });
@@ -331,11 +337,7 @@ export default function CommunityScreen() {
           return;
         }
 
-        const imageResponse = await fetch(pendingImage.uri);
-        if (!imageResponse.ok) {
-          throw new Error("Could not read the selected image.");
-        }
-        const imageData = await imageResponse.arrayBuffer();
+        const imageData = base64ToArrayBuffer(pendingImage.base64);
         if (imageData.byteLength > MAX_POST_IMAGE_SIZE) {
           setFeedback({ message: "Choose an image smaller than 5 MB.", tone: "error" });
           return;
@@ -375,13 +377,11 @@ export default function CommunityScreen() {
       setDraft("");
       setPostType("regular");
       setPendingImage(null);
-      setPosts(await loadCommunityPosts(activeCommunityId));
-      setPosts(await loadCommunityPosts(activeCommunityId));
       try {
         setPosts(await loadCommunityPosts(activeCommunityId));
       } catch {
         setFeedback({
-          message: "Your post was published, but the feed could not be refreshed. Please refresh the community feed.",
+          message: "Your post was published, but the feed could not be refreshed. Please switch communities and return to refresh it.",
           tone: "error",
         });
       }
@@ -529,7 +529,7 @@ export default function CommunityScreen() {
             />
             {pendingImage ? (
               <View style={styles.pendingImageWrap}>
-                <Image source={{ uri: pendingImage.uri }} style={styles.pendingImage} />
+                <Image source={{ uri: `data:${pendingImage.mimeType};base64,${pendingImage.base64}` }} style={styles.pendingImage} />
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Remove attached image"

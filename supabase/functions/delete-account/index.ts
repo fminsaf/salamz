@@ -56,6 +56,31 @@ Deno.serve(async (request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // Storage objects are not removed by Postgres foreign-key cascades.
+  const postImagePaths: string[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data: posts, error: postsError } = await adminClient
+      .from("community_posts")
+      .select("image_path")
+      .eq("author_id", user.id)
+      .not("image_path", "is", null)
+      .range(offset, offset + pageSize - 1);
+    if (postsError) {
+      return jsonResponse({ error: `Could not prepare community image cleanup: ${postsError.message}` }, 500);
+    }
+    postImagePaths.push(...(posts ?? []).map((post) => post.image_path as string));
+    if (!posts || posts.length < pageSize) break;
+  }
+  for (let offset = 0; offset < postImagePaths.length; offset += 100) {
+    const { error: removeError } = await adminClient.storage
+      .from("community-post-images")
+      .remove(postImagePaths.slice(offset, offset + 100));
+    if (removeError) {
+      return jsonResponse({ error: `Could not remove community post images: ${removeError.message}` }, 500);
+    }
+  }
+
   let page = 0;
   while (page < 100) {
     const { data: files, error: listError } = await adminClient.storage

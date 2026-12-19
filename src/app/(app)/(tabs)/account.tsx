@@ -18,6 +18,7 @@ import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
+import { base64ToArrayBuffer } from "@/utils/image-upload";
 
 const AVATAR_BUCKET = "avatars";
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
@@ -199,6 +200,7 @@ export default function AccountScreen() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: true,
       });
       if (result.canceled) return;
 
@@ -227,11 +229,10 @@ export default function AccountScreen() {
         return;
       }
 
-      const imageResponse = await fetch(asset.uri);
-      if (!imageResponse.ok) {
-        throw new Error("Could not read the selected photo.");
+      if (!asset.base64) {
+        throw new Error("Could not read the selected photo. Please choose it again.");
       }
-      const imageData = await imageResponse.arrayBuffer();
+      const imageData = base64ToArrayBuffer(asset.base64);
       if (imageData.byteLength > MAX_AVATAR_SIZE) {
         notify("Photo too large", "Choose an image smaller than 5 MB.");
         return;
