@@ -5,6 +5,7 @@ import {
 } from "@/utils/community-post-types";
 import { supabase } from "@/utils/supabase";
 import { base64ToArrayBuffer } from "@/utils/image-upload";
+import { CommunityPostComments } from "@/components/community-post-comments";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -589,6 +590,7 @@ export default function CommunityScreen() {
                     resizeMode="cover"
                   />
                 ) : null}
+                <CommunityPostComments postId={post.id} />
               </View>
             ))
           ) : (
