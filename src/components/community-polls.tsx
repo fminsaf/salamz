@@ -28,8 +28,27 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
     else setPolls((data ?? []) as unknown as Poll[]);
     setLoading(false);
   }, [communityId]);
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
 
-  useEffect(() => { void loadPolls(); }, [loadPolls]);
+  useEffect(() => {
+    let isActive = true;
+    const fetchInitialPolls = async () => {
+      const { data, error } = await supabase.from("community_polls")
+        .select("id, question, expires_at, created_at, options:community_poll_options(id, label, community_poll_votes(id, user_id))")
+        .eq("community_id", communityId).order("created_at", { ascending: false }).limit(30);
+      if (!isActive) return;
+      if (error) setMessage(error.message);
+      else setPolls((data ?? []) as unknown as Poll[]);
+      setLoading(false);
+    };
+    void fetchInitialPolls();
+    return () => { isActive = false; };
+  }, [communityId]);
+
+  useEffect(() => {
+    const interval = setInterval(() => setCurrentTime(Date.now()), 30_000);
+    return () => clearInterval(interval);
+  }, []);
 
   async function createPoll() {
     const cleanQuestion = question.trim();
@@ -108,7 +127,7 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
       {loading ? <ActivityIndicator color="#0A8754" style={{ marginTop: 16 }} /> : polls.length === 0 ? (
         <Text style={styles.empty}>No polls yet. Create one to hear from your community.</Text>
       ) : polls.map((poll) => {
-        const expired = new Date(poll.expires_at).getTime() <= Date.now();
+        const expired = currentTime !== null && new Date(poll.expires_at).getTime() <= currentTime;
         const totalVotes = poll.options.reduce((sum, option) => sum + option.community_poll_votes.length, 0);
         const myVote = poll.options.find((option) => option.community_poll_votes.some((voteItem) => voteItem.user_id === userId))?.id;
         return (
