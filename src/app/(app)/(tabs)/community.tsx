@@ -6,7 +6,6 @@ import {
 import { supabase } from "@/utils/supabase";
 import { base64ToArrayBuffer } from "@/utils/image-upload";
 import { CommunityPostComments } from "@/components/community-post-comments";
-import { CommunityPolls } from "@/components/community-polls";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -491,8 +490,6 @@ export default function CommunityScreen() {
           {activeCommunity.description ? (
             <Text style={styles.description}>{activeCommunity.description}</Text>
           ) : null}
-
-          <CommunityPolls communityId={activeCommunity.id} />
 
           <View style={styles.composer}>
             <Text style={styles.composerTitle}>Share with this community</Text>
