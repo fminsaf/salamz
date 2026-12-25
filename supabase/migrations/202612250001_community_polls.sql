@@ -88,6 +88,22 @@ create policy "Members can view poll votes"
     where p.id = community_poll_votes.poll_id and m.user_id = auth.uid()
   ));
 
+create policy "Members can vote once in open polls"
+  on public.community_poll_votes for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and exists (
+      select 1
+      from public.community_polls p
+      join public.community_memberships m
+        on m.community_id = p.community_id and m.user_id = auth.uid()
+      join public.community_poll_options o
+        on o.poll_id = p.id and o.id = community_poll_votes.option_id
+      where p.id = community_poll_votes.poll_id
+        and p.expires_at > now()
+    )
+  );
+
 create or replace function public.cast_community_poll_vote(p_poll_id uuid, p_option_id uuid)
 returns void
 language plpgsql
