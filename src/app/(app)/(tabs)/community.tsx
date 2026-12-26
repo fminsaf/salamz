@@ -83,7 +83,7 @@ async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]>
 export default function CommunityScreen() {
   const { session } = useAuth();
   const userId = session?.user.id;
-  const [communities, setMahalla] = useState<Community[]>([]);
+  const [communities, setCommunities] = useState<Community[]>([]);
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [activeCommunityId, setActiveCommunityId] = useState<string | null>(null);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
