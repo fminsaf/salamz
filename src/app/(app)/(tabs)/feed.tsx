@@ -6,6 +6,7 @@ import {
 } from "@/utils/community-post-types";
 import { supabase } from "@/utils/supabase";
 import { CommunityPostComments } from "@/components/community-post-comments";
+import { AppHeader } from "@/components/app-header";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -190,11 +191,10 @@ export default function FeedScreen() {
       }}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>SALAMZ</Text>
-          <Text style={styles.title}>Neighbourhood feed</Text>
+          <AppHeader title="الموجز" />
+          <Text style={styles.title}>Your feed</Text>
           <Text style={styles.subtitle}>
-            Posts from your communities, organized by what neighbours are
-            sharing.
+            Useful conversations and updates from the Muslim community.
           </Text>
           {errorMessage ? (
             <Text accessibilityRole="alert" style={styles.error}>
@@ -226,12 +226,12 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#F7F8F5",
+    backgroundColor: "#28262C",
   },
   listContent: {
     flexGrow: 1,
     paddingHorizontal: 22,
-    paddingTop: 58,
+    paddingTop: 12,
     paddingBottom: 36,
     alignItems: "stretch",
   },
@@ -248,16 +248,16 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   title: {
-    color: "#173B30",
-    fontSize: 30,
+    color: "#E1F2FE",
+    fontSize: 27,
     fontWeight: "700",
     letterSpacing: -0.8,
     marginTop: 10,
     textAlign: "left",
   },
   subtitle: {
-    color: "#65746D",
-    fontSize: 15,
+    color: "#A9A6AF",
+    fontSize: 14,
     lineHeight: 23,
     marginTop: 8,
     textAlign: "left",
