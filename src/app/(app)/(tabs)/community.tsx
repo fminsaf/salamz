@@ -7,6 +7,7 @@ import { supabase } from "@/utils/supabase";
 import { base64ToArrayBuffer } from "@/utils/image-upload";
 import { CommunityPostComments } from "@/components/community-post-comments";
 import { CommunityPolls } from "@/components/community-polls";
+import { AppHeader } from "@/components/app-header";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -404,8 +405,8 @@ export default function CommunityScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>YOUR PEOPLE, YOUR PLACES</Text>
-        <Text style={styles.title}>Communities</Text>
+        <AppHeader title="محلة" />
+        <Text style={styles.title}>Mahalla</Text>
         <Text style={styles.subtitle}>
           Join the communities that matter to you, and move between them whenever you like.
         </Text>
@@ -422,7 +423,7 @@ export default function CommunityScreen() {
 
       <View style={styles.sectionHeader}>
         <View>
-          <Text style={styles.sectionTitle}>Your communities</Text>
+          <Text style={styles.sectionTitle}>Your Mahalla</Text>
           <Text style={styles.sectionHint}>Tap one to switch its feed.</Text>
         </View>
         <Text style={styles.count}>{memberships.length}</Text>

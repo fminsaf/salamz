@@ -1,0 +1,36 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { AppHeader } from "@/components/app-header";
+
+const options = [
+  { icon: "＋", title: "Create a post", detail: "Share something with the feed", route: "/feed" },
+  { icon: "۞", title: "Share a Quran verse", detail: "Share a verse with its reference", route: "/library" },
+  { icon: "◈", title: "Share a Hadith", detail: "Share a narration with its source", route: "/library" },
+  { icon: "؟", title: "Ask a question", detail: "Start a thoughtful community discussion", route: "/mahalla" },
+  { icon: "⌂", title: "Post to Mahalla", detail: "Share with one of your communities", route: "/mahalla" },
+];
+
+export default function CreateScreen() {
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <AppHeader title="إنشاء" />
+      <Text style={styles.heading}>Create something beneficial</Text>
+      <Text style={styles.subheading}>Share knowledge and keep the conversation useful, respectful and rooted in reliable sources.</Text>
+      {options.map((option) => <Pressable key={option.title} style={styles.option} onPress={() => router.push(option.route as never)}><View style={styles.iconWrap}><Text style={styles.icon}>{option.icon}</Text></View><View style={styles.optionBody}><Text style={styles.optionTitle}>{option.title}</Text><Text style={styles.detail}>{option.detail}</Text></View><Text style={styles.arrow}>›</Text></Pressable>)}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#28262C" },
+  content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36, maxWidth: 620, width: "100%", alignSelf: "center" },
+  heading: { color: "#E1F2FE", fontSize: 26, lineHeight: 34, fontWeight: "700", marginTop: 10 },
+  subheading: { color: "#A9A6AF", fontSize: 14, lineHeight: 22, marginTop: 8, marginBottom: 24 },
+  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 17, backgroundColor: "#34323A", marginBottom: 11 },
+  iconWrap: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
+  icon: { color: "#DBFE84", fontSize: 23 },
+  optionBody: { flex: 1 },
+  optionTitle: { color: "#E1F2FE", fontSize: 14, fontWeight: "700" },
+  detail: { color: "#A9A6AF", fontSize: 12, marginTop: 4 },
+  arrow: { color: "#DBFE84", fontSize: 25 },
+});
