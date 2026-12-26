@@ -15,7 +15,7 @@ export default function LandingPage() {
   }
 
   if (session) {
-    return <Redirect href="/feed" />;
+    return <Redirect href="/home" />;
   }
 
   return (
