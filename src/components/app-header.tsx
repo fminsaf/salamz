@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   avatarButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
   modalRoot: { flex: 1, justifyContent: "center", padding: 18 },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(8, 12, 10, 0.64)" },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8, 12, 10, 0.64)" },
   panel: { width: "88%", maxWidth: 390, minHeight: "72%", maxHeight: "88%", borderRadius: 26, padding: 22, backgroundColor: "#28262C", borderWidth: 1, borderColor: "rgba(225,242,254,0.14)" },
   leftPanel: { alignSelf: "flex-start" },
   rightPanel: { alignSelf: "flex-end" },
