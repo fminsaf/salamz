@@ -165,7 +165,7 @@ export function CommunityPostComments({ postId }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { borderTopWidth: 1, borderTopColor: "#3B454B", marginTop: 14, paddingTop: 10 },
+  container: { borderTopWidth: 1, borderTopColor: "rgba(225,242,254,0.18)", marginTop: 14, paddingTop: 10 },
   toggle: { minHeight: 34, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   toggleText: { color: "#DBFE84", fontSize: 13, fontWeight: "700" },
   chevron: { color: "#DBFE84", fontSize: 18, fontWeight: "600" },
