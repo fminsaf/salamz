@@ -572,7 +572,7 @@ export default function CommunityScreen() {
                 disabled={!draft.trim() || posting}
                 style={[styles.primaryButton, (!draft.trim() || posting) && styles.buttonDisabled]}
               >
-                {posting ? <ActivityIndicator color="#252B30" /> : <Text style={styles.primaryButtonText}>Post</Text>}
+                {posting ? <ActivityIndicator color="#DBFE84" /> : <Text style={styles.primaryButtonText}>Post</Text>}
               </Pressable>
             </View>
           </View>
@@ -657,7 +657,7 @@ export default function CommunityScreen() {
             disabled={creating}
             style={[styles.primaryButton, styles.createButton, creating && styles.buttonDisabled]}
           >
-            {creating ? <ActivityIndicator color="#252B30" /> : <Text style={styles.primaryButtonText}>Create community</Text>}
+            {creating ? <ActivityIndicator color="#DBFE84" /> : <Text style={styles.primaryButtonText}>Create community</Text>}
           </Pressable>
         </View>
       ) : null}
@@ -686,7 +686,7 @@ export default function CommunityScreen() {
               style={styles.joinButton}
             >
               {busyCommunityId === community.id ? (
-                <ActivityIndicator color="#252B30" />
+                <ActivityIndicator color="#DBFE84" />
               ) : (
                 <Text style={styles.joinText}>Join</Text>
               )}
@@ -720,20 +720,20 @@ const styles = StyleSheet.create({
   sectionHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: "#E1F2FE", fontSize: 18, fontWeight: "700" },
   sectionHint: { color: "#AAB7B0", fontSize: 12, marginTop: 4 },
-  count: { color: "#0A8754", backgroundColor: "#34483F", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
+  count: { color: "#DBFE84", backgroundColor: "#34483F", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
   loader: { marginVertical: 24 },
   switcher: { gap: 8, paddingVertical: 14 },
   communityTab: { borderRadius: 22, borderWidth: 1, borderColor: "#46514F", backgroundColor: "#252B30", paddingHorizontal: 15, paddingVertical: 10, maxWidth: 210 },
   communityTabActive: { backgroundColor: "#0A8754", borderColor: "#0A8754" },
   communityTabText: { color: "#D6E0DA", fontSize: 13, fontWeight: "600" },
-  communityTabTextActive: { color: "#252B30" },
+  communityTabTextActive: { color: "#DBFE84" },
   emptyJoined: { width: "100%", maxWidth: 560, backgroundColor: "#252B30", borderRadius: 16, borderWidth: 1, borderColor: "#3B454B", padding: 18, marginTop: 14 },
   emptyTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700" },
   emptyMessage: { color: "#AAB7B0", fontSize: 13, lineHeight: 20, marginTop: 6 },
   activeCard: { width: "100%", maxWidth: 560, marginTop: 12 },
   activeHeading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   activeCopy: { flex: 1 },
-  category: { color: "#0A8754", fontSize: 10, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase" },
+  category: { color: "#DBFE84", fontSize: 10, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase" },
   activeTitle: { color: "#E1F2FE", fontSize: 22, fontWeight: "800", marginTop: 5 },
   location: { color: "#AAB7B0", fontSize: 12, marginTop: 4 },
   description: { color: "#B4C0BA", fontSize: 13, lineHeight: 19, marginTop: 7 },
@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
   authorButton: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
   postAuthor: { color: "#E1F2FE", fontSize: 13, fontWeight: "700" },
   postDate: { color: "#AAB7B0", fontSize: 10, marginTop: 3 },
-  postTypeBadge: { color: "#0A8754", backgroundColor: "#34483F", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
+  postTypeBadge: { color: "#DBFE84", backgroundColor: "#34483F", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
   postContent: { color: "#D6E0DA", fontSize: 14, lineHeight: 21, marginTop: 10 },
   postImage: { width: "100%", height: 220, borderRadius: 12, marginTop: 12, backgroundColor: "#30383D" },
   emptyFeed: { width: "100%", backgroundColor: "#252B30", borderRadius: 15, borderWidth: 1, borderColor: "#3B454B", padding: 17, marginTop: 12 },
