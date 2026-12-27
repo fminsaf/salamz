@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   optionRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   optionInput: { flex: 1 },
   remove: { color: "#FFB4AB", fontSize: 11 },
-  addOption: { color: "#0A8754", fontWeight: "700", fontSize: 12, paddingVertical: 4 },
+  addOption: { color: "#DBFE84", fontWeight: "700", fontSize: 12, paddingVertical: 4 },
   expiryLabel: { color: "#D6E0DA", fontSize: 12, fontWeight: "700", marginTop: 4 },
   durations: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   duration: { borderRadius: 16, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: "#252B30", borderWidth: 1, borderColor: "#46514F" },
