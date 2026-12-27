@@ -120,7 +120,7 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
             {DURATIONS.map((item) => <Pressable key={item.days} onPress={() => setDuration(item.days)} style={[styles.duration, duration === item.days && styles.durationActive]}><Text style={[styles.durationText, duration === item.days && styles.durationTextActive]}>{item.label}</Text></Pressable>)}
           </View>
           <Pressable accessibilityRole="button" disabled={saving} onPress={() => void createPoll()} style={[styles.publish, saving && styles.disabled]}>
-            {saving ? <ActivityIndicator color="#252B30" /> : <Text style={styles.publishText}>Publish poll</Text>}
+            {saving ? <ActivityIndicator color="#DBFE84" /> : <Text style={styles.publishText}>Publish poll</Text>}
           </Pressable>
         </View>
       ) : null}
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   answerTop: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   answerLabel: { color: "rgba(225,242,254,0.88)", fontSize: 12, flex: 1 },
   answerPercent: { color: "#DBFE84", fontSize: 11, fontWeight: "700" },
-  track: { height: 5, borderRadius: 5, overflow: "hidden", backgroundColor: "#46514F", marginTop: 7 },
+  track: { height: 5, borderRadius: 5, overflow: "hidden", backgroundColor: "rgba(225,242,254,0.22)", marginTop: 7 },
   bar: { height: 5, borderRadius: 5, backgroundColor: "#0A8754" },
   voteHint: { color: "rgba(225,242,254,0.68)", fontSize: 10, marginTop: 9 },
 });
