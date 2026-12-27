@@ -90,6 +90,7 @@ export default function CommunityScreen() {
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
   const [postType, setPostType] = useState<PostType>("regular");
+  const [showPostTypeMenu, setShowPostTypeMenu] = useState(false);
   const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
   const [communityName, setCommunityName] = useState("");
   const [communityDescription, setCommunityDescription] = useState("");
@@ -497,35 +498,42 @@ export default function CommunityScreen() {
 
           <View style={styles.composer}>
             <Text style={styles.composerTitle}>Share with this community</Text>
-            <Text style={styles.postTypeLabel}>What kind of post is this?</Text>
-            <View style={styles.postTypeList}>
-              {POST_TYPES.map((type) => (
-                <Pressable
-                  key={type.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: postType === type.value }}
-                  onPress={() => setPostType(type.value)}
-                  style={[
-                    styles.postTypeChip,
-                    postType === type.value && styles.postTypeChipSelected,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.postTypeText,
-                      postType === type.value && styles.postTypeTextSelected,
-                    ]}
-                  >
-                    {type.label}
-                  </Text>
-                </Pressable>
-              ))}
+            <Text style={styles.postTypeLabel}>Post type</Text>
+            <View style={styles.postTypeSelectorWrap}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showPostTypeMenu }}
+                onPress={() => setShowPostTypeMenu((value) => !value)}
+                style={styles.postTypeSelector}
+              >
+                <Text style={styles.postTypeSelectorText}>{POST_TYPES.find((type) => type.value === postType)?.label ?? "Regular post"}</Text>
+                <Text style={styles.postTypeSelectorChevron}>{showPostTypeMenu ? "⌃" : "⌄"}</Text>
+              </Pressable>
+              {showPostTypeMenu ? (
+                <>
+                  <Pressable style={styles.menuDismiss} onPress={() => setShowPostTypeMenu(false)} />
+                  <View style={styles.postTypePopup}>
+                    {POST_TYPES.map((type) => (
+                      <Pressable
+                        key={type.value}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: postType === type.value }}
+                        onPress={() => { setPostType(type.value); setShowPostTypeMenu(false); }}
+                        style={[styles.postTypePopupItem, postType === type.value && styles.postTypePopupItemSelected]}
+                      >
+                        <Text style={[styles.postTypePopupText, postType === type.value && styles.postTypePopupTextSelected]}>{type.label}</Text>
+                        {postType === type.value ? <Text style={styles.postTypeCheck}>✓</Text> : null}
+                      </Pressable>
+                    ))}
+                  </View>
+                </>
+              ) : null}
             </View>
             <TextInput
               value={draft}
               onChangeText={setDraft}
               placeholder="Write something helpful…"
-              placeholderTextColor="#8A9891"
+              placeholderTextColor="#AAB7B0"
               multiline
               maxLength={2000}
               textAlignVertical="top"
@@ -564,7 +572,7 @@ export default function CommunityScreen() {
                 disabled={!draft.trim() || posting}
                 style={[styles.primaryButton, (!draft.trim() || posting) && styles.buttonDisabled]}
               >
-                {posting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Post</Text>}
+                {posting ? <ActivityIndicator color="#252B30" /> : <Text style={styles.primaryButtonText}>Post</Text>}
               </Pressable>
             </View>
           </View>
@@ -623,7 +631,7 @@ export default function CommunityScreen() {
             value={communityName}
             onChangeText={setCommunityName}
             placeholder="Community name"
-            placeholderTextColor="#8A9891"
+            placeholderTextColor="#AAB7B0"
             maxLength={60}
             style={styles.formInput}
           />
@@ -631,7 +639,7 @@ export default function CommunityScreen() {
             value={communityDescription}
             onChangeText={setCommunityDescription}
             placeholder="What is this community about?"
-            placeholderTextColor="#8A9891"
+            placeholderTextColor="#AAB7B0"
             maxLength={240}
             multiline
             style={[styles.formInput, styles.descriptionInput]}
@@ -640,7 +648,7 @@ export default function CommunityScreen() {
             value={communityLocation}
             onChangeText={setCommunityLocation}
             placeholder="Neighbourhood or city (optional)"
-            placeholderTextColor="#8A9891"
+            placeholderTextColor="#AAB7B0"
             maxLength={80}
             style={styles.formInput}
           />
@@ -649,7 +657,7 @@ export default function CommunityScreen() {
             disabled={creating}
             style={[styles.primaryButton, styles.createButton, creating && styles.buttonDisabled]}
           >
-            {creating ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Create community</Text>}
+            {creating ? <ActivityIndicator color="#252B30" /> : <Text style={styles.primaryButtonText}>Create community</Text>}
           </Pressable>
         </View>
       ) : null}
@@ -658,7 +666,7 @@ export default function CommunityScreen() {
         value={search}
         onChangeText={setSearch}
         placeholder="Search by name, place or topic"
-        placeholderTextColor="#8A9891"
+        placeholderTextColor="#AAB7B0"
         style={styles.searchInput}
         accessibilityLabel="Search communities"
       />
@@ -678,7 +686,7 @@ export default function CommunityScreen() {
               style={styles.joinButton}
             >
               {busyCommunityId === community.id ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color="#252B30" />
               ) : (
                 <Text style={styles.joinText}>Join</Text>
               )}
@@ -700,80 +708,90 @@ export default function CommunityScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F7F8F5" },
+  screen: { flex: 1, backgroundColor: "#191D20" },
   content: { padding: 22, paddingTop: 58, paddingBottom: 48, alignItems: "center" },
   header: { width: "100%", maxWidth: 560, marginBottom: 28 },
   eyebrow: { color: "#0A8754", fontSize: 11, fontWeight: "700", letterSpacing: 1.4 },
-  title: { color: "#28262C", fontSize: 31, fontWeight: "800", letterSpacing: -0.8, marginTop: 9 },
-  subtitle: { color: "#65746D", fontSize: 15, lineHeight: 23, marginTop: 8 },
+  title: { color: "#E1F2FE", fontSize: 31, fontWeight: "800", letterSpacing: -0.8, marginTop: 9 },
+  subtitle: { color: "#B4C0BA", fontSize: 15, lineHeight: 23, marginTop: 8 },
   feedback: { width: "100%", maxWidth: 560, padding: 12, borderRadius: 12, marginBottom: 18, overflow: "hidden" },
-  error: { color: "#9B2C2C", backgroundColor: "#FCE8E8" },
-  success: { color: "#176B45", backgroundColor: "#E4F5EA" },
+  error: { color: "#FFB4AB", backgroundColor: "#472D2B" },
+  success: { color: "#A8E5C0", backgroundColor: "#243E33" },
   sectionHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { color: "#28262C", fontSize: 18, fontWeight: "700" },
-  sectionHint: { color: "#7A8780", fontSize: 12, marginTop: 4 },
-  count: { color: "#0A8754", backgroundColor: "#E6F3EC", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
+  sectionTitle: { color: "#E1F2FE", fontSize: 18, fontWeight: "700" },
+  sectionHint: { color: "#AAB7B0", fontSize: 12, marginTop: 4 },
+  count: { color: "#0A8754", backgroundColor: "#34483F", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
   loader: { marginVertical: 24 },
   switcher: { gap: 8, paddingVertical: 14 },
-  communityTab: { borderRadius: 22, borderWidth: 1, borderColor: "#DDE5DE", backgroundColor: "#FFFFFF", paddingHorizontal: 15, paddingVertical: 10, maxWidth: 210 },
+  communityTab: { borderRadius: 22, borderWidth: 1, borderColor: "#46514F", backgroundColor: "#252B30", paddingHorizontal: 15, paddingVertical: 10, maxWidth: 210 },
   communityTabActive: { backgroundColor: "#0A8754", borderColor: "#0A8754" },
-  communityTabText: { color: "#42534A", fontSize: 13, fontWeight: "600" },
-  communityTabTextActive: { color: "#FFFFFF" },
-  emptyJoined: { width: "100%", maxWidth: 560, backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E5EBE5", padding: 18, marginTop: 14 },
-  emptyTitle: { color: "#28262C", fontSize: 15, fontWeight: "700" },
-  emptyMessage: { color: "#718078", fontSize: 13, lineHeight: 20, marginTop: 6 },
+  communityTabText: { color: "#D6E0DA", fontSize: 13, fontWeight: "600" },
+  communityTabTextActive: { color: "#252B30" },
+  emptyJoined: { width: "100%", maxWidth: 560, backgroundColor: "#252B30", borderRadius: 16, borderWidth: 1, borderColor: "#3B454B", padding: 18, marginTop: 14 },
+  emptyTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700" },
+  emptyMessage: { color: "#AAB7B0", fontSize: 13, lineHeight: 20, marginTop: 6 },
   activeCard: { width: "100%", maxWidth: 560, marginTop: 12 },
   activeHeading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   activeCopy: { flex: 1 },
   category: { color: "#0A8754", fontSize: 10, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase" },
-  activeTitle: { color: "#28262C", fontSize: 22, fontWeight: "800", marginTop: 5 },
-  location: { color: "#718078", fontSize: 12, marginTop: 4 },
-  description: { color: "#68776F", fontSize: 13, lineHeight: 19, marginTop: 7 },
-  leaveButton: { borderWidth: 1, borderColor: "#DCE5DE", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
-  leaveText: { color: "#65746D", fontSize: 12, fontWeight: "600" },
-  composer: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 16, padding: 15, marginTop: 18 },
-  composerTitle: { color: "#28262C", fontSize: 14, fontWeight: "700" },
-  postTypeLabel: { color: "#65746D", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 9 },
-  postTypeList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  postTypeChip: { borderRadius: 18, borderWidth: 1, borderColor: "#DDE5DE", backgroundColor: "#FFFFFF", paddingHorizontal: 12, paddingVertical: 8 },
-  postTypeChipSelected: { backgroundColor: "#E6F3EC", borderColor: "#0A8754" },
-  postTypeText: { color: "#65746D", fontSize: 12, fontWeight: "600" },
+  activeTitle: { color: "#E1F2FE", fontSize: 22, fontWeight: "800", marginTop: 5 },
+  location: { color: "#AAB7B0", fontSize: 12, marginTop: 4 },
+  description: { color: "#B4C0BA", fontSize: 13, lineHeight: 19, marginTop: 7 },
+  leaveButton: { borderWidth: 1, borderColor: "#46514F", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
+  leaveText: { color: "#B4C0BA", fontSize: 12, fontWeight: "600" },
+  composer: { backgroundColor: "#252B30", borderColor: "#3B454B", borderWidth: 1, borderRadius: 16, padding: 15, marginTop: 18 },
+  composerTitle: { color: "#E1F2FE", fontSize: 14, fontWeight: "700" },
+  postTypeLabel: { color: "#B4C0BA", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 9 },
+  postTypeSelectorWrap: { position: "relative", alignSelf: "flex-start", zIndex: 20, marginBottom: 4 },
+  postTypeSelector: { minWidth: 190, minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 13, borderWidth: 1, borderColor: "#53615B", backgroundColor: "#30383D", paddingHorizontal: 14 },
+  postTypeSelectorText: { color: "#E1F2FE", fontSize: 13, fontWeight: "700" },
+  postTypeSelectorChevron: { color: "#DBFE84", fontSize: 18, marginLeft: 18 },
+  menuDismiss: { ...StyleSheet.absoluteFillObject, position: "absolute", zIndex: 1 },
+  postTypePopup: { position: "absolute", top: 48, left: 0, minWidth: 220, borderRadius: 14, padding: 6, backgroundColor: "#30383D", borderWidth: 1, borderColor: "#53615B", zIndex: 30, elevation: 12, shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } },
+  postTypePopupItem: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 11, borderRadius: 9 },
+  postTypePopupItemSelected: { backgroundColor: "#34483F" },
+  postTypePopupText: { color: "#D6E0DA", fontSize: 13 },
+  postTypePopupTextSelected: { color: "#DBFE84", fontWeight: "700" },
+  postTypeCheck: { color: "#DBFE84", fontWeight: "800" },
+  postTypeChip: { borderRadius: 18, borderWidth: 1, borderColor: "#46514F", backgroundColor: "#252B30", paddingHorizontal: 12, paddingVertical: 8 },
+  postTypeChipSelected: { backgroundColor: "#34483F", borderColor: "#0A8754" },
+  postTypeText: { color: "#B4C0BA", fontSize: 12, fontWeight: "600" },
   postTypeTextSelected: { color: "#0A8754" },
-  postInput: { minHeight: 76, color: "#28262C", fontSize: 14, paddingTop: 12, paddingBottom: 8 },
+  postInput: { minHeight: 76, color: "#E1F2FE", fontSize: 14, paddingTop: 12, paddingBottom: 8 },
   composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   composerActions: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
   attachImageButton: { paddingVertical: 8 },
   attachImageText: { color: "#0A8754", fontSize: 12, fontWeight: "700" },
-  characterCount: { color: "#8A9891", fontSize: 11 },
+  characterCount: { color: "#AAB7B0", fontSize: 11 },
   pendingImageWrap: { marginBottom: 12 },
-  pendingImage: { width: "100%", height: 190, borderRadius: 12, backgroundColor: "#E9F0EA" },
+  pendingImage: { width: "100%", height: 190, borderRadius: 12, backgroundColor: "#30383D" },
   removeImageButton: { alignSelf: "flex-start", paddingVertical: 8 },
-  removeImageText: { color: "#9B2C2C", fontSize: 12, fontWeight: "600" },
+  removeImageText: { color: "#FFB4AB", fontSize: 12, fontWeight: "600" },
   primaryButton: { backgroundColor: "#0A8754", borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, alignItems: "center", justifyContent: "center", minHeight: 38 },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  primaryButtonText: { color: "#252B30", fontSize: 13, fontWeight: "700" },
   buttonDisabled: { opacity: 0.55 },
   feedHeader: { marginTop: 24, marginBottom: 10 },
-  postCard: { backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
+  postCard: { backgroundColor: "#252B30", borderColor: "#3B454B", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
   authorButton: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
-  postAuthor: { color: "#28262C", fontSize: 13, fontWeight: "700" },
-  postDate: { color: "#8A9891", fontSize: 10, marginTop: 3 },
-  postTypeBadge: { color: "#0A8754", backgroundColor: "#E6F3EC", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
+  postAuthor: { color: "#E1F2FE", fontSize: 13, fontWeight: "700" },
+  postDate: { color: "#AAB7B0", fontSize: 10, marginTop: 3 },
+  postTypeBadge: { color: "#0A8754", backgroundColor: "#34483F", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
   postContent: { color: "#44534B", fontSize: 14, lineHeight: 21, marginTop: 10 },
-  postImage: { width: "100%", height: 220, borderRadius: 12, marginTop: 12, backgroundColor: "#E9F0EA" },
-  emptyFeed: { width: "100%", backgroundColor: "#FFFFFF", borderRadius: 15, borderWidth: 1, borderColor: "#E5EBE5", padding: 17, marginTop: 12 },
+  postImage: { width: "100%", height: 220, borderRadius: 12, marginTop: 12, backgroundColor: "#30383D" },
+  emptyFeed: { width: "100%", backgroundColor: "#252B30", borderRadius: 15, borderWidth: 1, borderColor: "#3B454B", padding: 17, marginTop: 12 },
   discoverHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 32, marginBottom: 14 },
   discoverCopy: { flex: 1 },
-  createToggle: { backgroundColor: "#E6F3EC", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
+  createToggle: { backgroundColor: "#34483F", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
   createToggleText: { color: "#0A8754", fontSize: 12, fontWeight: "700" },
-  formCard: { width: "100%", maxWidth: 560, backgroundColor: "#FFFFFF", borderColor: "#E5EBE5", borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 14, gap: 10 },
-  formTitle: { color: "#28262C", fontSize: 15, fontWeight: "700", marginBottom: 2 },
-  formInput: { borderWidth: 1, borderColor: "#DDE5DE", borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, color: "#28262C", fontSize: 14 },
+  formCard: { width: "100%", maxWidth: 560, backgroundColor: "#252B30", borderColor: "#3B454B", borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 14, gap: 10 },
+  formTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700", marginBottom: 2 },
+  formInput: { borderWidth: 1, borderColor: "#46514F", borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, color: "#E1F2FE", fontSize: 14 },
   descriptionInput: { minHeight: 72, textAlignVertical: "top" },
   createButton: { marginTop: 2 },
-  searchInput: { width: "100%", maxWidth: 560, borderWidth: 1, borderColor: "#DDE5DE", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: "#28262C", fontSize: 14, backgroundColor: "#FFFFFF", marginBottom: 8 },
-  discoverCard: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5EBE5", borderRadius: 15, padding: 14, marginTop: 9 },
+  searchInput: { width: "100%", maxWidth: 560, borderWidth: 1, borderColor: "#46514F", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: "#E1F2FE", fontSize: 14, backgroundColor: "#252B30", marginBottom: 8 },
+  discoverCard: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 15, padding: 14, marginTop: 9 },
   discoverDetails: { flex: 1 },
-  discoverTitle: { color: "#28262C", fontSize: 15, fontWeight: "700", marginTop: 5 },
+  discoverTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700", marginTop: 5 },
   joinButton: { minWidth: 66, minHeight: 36, borderRadius: 18, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
-  joinText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  joinText: { color: "#252B30", fontSize: 12, fontWeight: "700" },
 });
