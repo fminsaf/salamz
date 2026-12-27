@@ -1,14 +1,37 @@
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/providers/auth-provider";
 
 type Props = { title: string; home?: boolean };
+type MenuItem = { label: string; route: string };
+
+const settingsItems: MenuItem[] = [
+  { label: "Appearance", route: "/settings/appearance" },
+  { label: "Language", route: "/settings/language" },
+  { label: "Notifications", route: "/settings/notifications" },
+  { label: "Privacy", route: "/settings/privacy" },
+  { label: "Accessibility", route: "/settings/accessibility" },
+  { label: "About Salamz", route: "/settings/about" },
+];
+const profileItems: MenuItem[] = [
+  { label: "Edit profile", route: "/profile/edit" },
+  { label: "Saved posts", route: "/profile/saved" },
+  { label: "Bookmarks", route: "/profile/bookmarks" },
+  { label: "Reading activity", route: "/profile/activity" },
+  { label: "Account settings", route: "/settings/account" },
+];
 
 export function AppHeader({ title, home = false }: Props) {
   const { session } = useAuth();
+  const { width } = useWindowDimensions();
   const [drawer, setDrawer] = useState<"settings" | "profile" | null>(null);
   const close = () => setDrawer(null);
+  const openRoute = (route: string) => {
+    close();
+    router.push(route as never);
+  };
+  const compact = width < 520;
 
   return (
     <>
@@ -24,21 +47,28 @@ export function AppHeader({ title, home = false }: Props) {
       <Modal visible={drawer !== null} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
         <View style={styles.modalRoot}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close drawer" style={styles.scrim} onPress={close} />
-          <View style={[styles.panel, drawer === "profile" ? styles.rightPanel : styles.leftPanel]}>
+          <View style={[styles.panel, compact ? styles.compactPanel : styles.widePanel, drawer === "profile" ? styles.rightPanel : styles.leftPanel]}>
             <View style={styles.panelTop}>
-              <Text style={styles.panelTitle}>{drawer === "settings" ? "Settings" : "Your profile"}</Text>
+              <View>
+                <Text style={styles.panelEyebrow}>{drawer === "settings" ? "PERSONALISE" : "YOUR SPACE"}</Text>
+                <Text style={styles.panelTitle}>{drawer === "settings" ? "Settings" : "Your profile"}</Text>
+              </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
             </View>
             {drawer === "settings" ? (
               <>
                 <Text style={styles.panelHint}>Make Salamz work the way you need.</Text>
-                {["Appearance", "Language", "Notifications", "Privacy", "Accessibility", "About Salamz"].map((item) => <View key={item} style={styles.menuRow}><Text style={styles.menuText}>{item}</Text><Text style={styles.chevron}>›</Text></View>)}
+                {settingsItems.map((item) => <Pressable key={item.label} style={styles.menuRow} onPress={() => openRoute(item.route)}><Text style={styles.menuText}>{item.label}</Text><Text style={styles.chevron}>›</Text></Pressable>)}
               </>
             ) : (
               <>
-                <View style={styles.profileBlock}><View style={styles.largeAvatar}><Text style={styles.largeAvatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View><Text style={styles.email}>{session?.user.email ?? "Salamz member"}</Text></View>
-                {["Edit profile", "Saved posts", "Bookmarks", "Reading activity", "Account settings"].map((item) => <Pressable key={item} style={styles.menuRow} onPress={() => { close(); if (item === "Edit profile" || item === "Account settings") router.push("/account"); }}><Text style={styles.menuText}>{item}</Text><Text style={styles.chevron}>›</Text></Pressable>)}
-                <Pressable style={styles.signOut} onPress={() => { close(); router.push("/account"); }}><Text style={styles.signOutText}>Account & sign out</Text></Pressable>
+                <View style={styles.profileBlock}>
+                  <View style={styles.largeAvatar}><Text style={styles.largeAvatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
+                  <Text style={styles.email}>{session?.user.email ?? "Salamz member"}</Text>
+                  <Pressable style={styles.profileEdit} onPress={() => openRoute("/profile/edit")}><Text style={styles.profileEditText}>View and edit profile</Text></Pressable>
+                </View>
+                {profileItems.map((item) => <Pressable key={item.label} style={styles.menuRow} onPress={() => openRoute(item.route)}><Text style={styles.menuText}>{item.label}</Text><Text style={styles.chevron}>›</Text></Pressable>)}
+                <Pressable style={styles.signOut} onPress={() => openRoute("/settings/account")}><Text style={styles.signOutText}>Account & sign out</Text></Pressable>
               </>
             )}
           </View>
@@ -50,29 +80,34 @@ export function AppHeader({ title, home = false }: Props) {
 
 const styles = StyleSheet.create({
   header: { minHeight: 58, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  iconButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#28262C", alignItems: "center", justifyContent: "center" },
+  iconButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#30363B", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#424B50" },
   icon: { color: "#E1F2FE", fontSize: 20 },
-  title: { color: "#E1F2FE", fontSize: 21, fontWeight: "700", textAlign: "center" },
+  title: { color: "#F2F6F4", fontSize: 21, fontWeight: "700", textAlign: "center" },
   brand: { color: "#DBFE84", fontSize: 27 },
-  avatarButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
+  avatarButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#DBFE84" },
   avatarText: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
-  modalRoot: { flex: 1, justifyContent: "center", padding: 18 },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8, 12, 10, 0.64)" },
-  panel: { width: "88%", maxWidth: 390, minHeight: "72%", maxHeight: "88%", borderRadius: 26, padding: 22, backgroundColor: "#28262C", borderWidth: 1, borderColor: "rgba(225,242,254,0.14)" },
+  modalRoot: { flex: 1, paddingHorizontal: 10, paddingTop: 66, alignItems: "stretch" },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8, 12, 10, 0.72)" },
+  panel: { minHeight: 360, maxHeight: "84%", borderRadius: 24, padding: 22, backgroundColor: "#22272B", borderWidth: 1, borderColor: "#46514F", shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 18 },
+  compactPanel: { width: "100%" },
+  widePanel: { width: "100%", maxWidth: 390 },
   leftPanel: { alignSelf: "flex-start" },
   rightPanel: { alignSelf: "flex-end" },
-  panelTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  panelTitle: { color: "#E1F2FE", fontSize: 23, fontWeight: "700" },
-  closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#3A3840", alignItems: "center", justifyContent: "center" },
+  panelTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
+  panelEyebrow: { color: "#DBFE84", fontSize: 10, fontWeight: "800", letterSpacing: 1.5, marginBottom: 5 },
+  panelTitle: { color: "#F2F6F4", fontSize: 23, fontWeight: "700" },
+  closeButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#343B40", alignItems: "center", justifyContent: "center" },
   closeText: { color: "#E1F2FE", fontSize: 25, lineHeight: 28 },
-  panelHint: { color: "#A9A6AF", fontSize: 14, lineHeight: 21, marginBottom: 16 },
-  menuRow: { minHeight: 54, borderBottomWidth: 1, borderBottomColor: "rgba(225,242,254,0.10)", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  menuText: { color: "#E1F2FE", fontSize: 15 },
+  panelHint: { color: "#B4C0BA", fontSize: 14, lineHeight: 21, marginBottom: 14 },
+  menuRow: { minHeight: 54, borderBottomWidth: 1, borderBottomColor: "#394248", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  menuText: { color: "#E1F2FE", fontSize: 15, fontWeight: "600" },
   chevron: { color: "#DBFE84", fontSize: 24 },
-  profileBlock: { alignItems: "center", paddingVertical: 20, gap: 12 },
-  largeAvatar: { width: 76, height: 76, borderRadius: 38, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
+  profileBlock: { alignItems: "center", paddingVertical: 14, gap: 10, borderRadius: 18, backgroundColor: "#2B3335", marginBottom: 12 },
+  largeAvatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#DBFE84" },
   largeAvatarText: { color: "#FFFFFF", fontSize: 30, fontWeight: "700" },
-  email: { color: "#A9A6AF", fontSize: 13 },
-  signOut: { marginTop: 24, minHeight: 48, borderRadius: 14, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
+  email: { color: "#E1F2FE", fontSize: 13 },
+  profileEdit: { backgroundColor: "#DBFE84", borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9 },
+  profileEditText: { color: "#28262C", fontSize: 12, fontWeight: "800" },
+  signOut: { marginTop: 18, minHeight: 46, borderRadius: 14, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
   signOutText: { color: "#FFFFFF", fontWeight: "700" },
 });
