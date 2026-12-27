@@ -120,7 +120,7 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
             {DURATIONS.map((item) => <Pressable key={item.days} onPress={() => setDuration(item.days)} style={[styles.duration, duration === item.days && styles.durationActive]}><Text style={[styles.durationText, duration === item.days && styles.durationTextActive]}>{item.label}</Text></Pressable>)}
           </View>
           <Pressable accessibilityRole="button" disabled={saving} onPress={() => void createPoll()} style={[styles.publish, saving && styles.disabled]}>
-            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.publishText}>Publish poll</Text>}
+            {saving ? <ActivityIndicator color="#252B30" /> : <Text style={styles.publishText}>Publish poll</Text>}
           </Pressable>
         </View>
       ) : null}
@@ -155,40 +155,40 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 18, padding: 14, borderRadius: 16, backgroundColor: "#F1F7F2", borderWidth: 1, borderColor: "#DCE9DF" },
+  wrap: { marginTop: 18, padding: 14, borderRadius: 16, backgroundColor: "#34483F", borderWidth: 1, borderColor: "#46514F" },
   heading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   headingCopy: { flex: 1 },
   title: { color: "#173B30", fontSize: 17, fontWeight: "700" },
-  hint: { color: "#65746D", fontSize: 12, marginTop: 4 },
+  hint: { color: "#B4C0BA", fontSize: 12, marginTop: 4 },
   createButton: { backgroundColor: "#0A8754", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
-  createButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  createButtonText: { color: "#252B30", fontSize: 12, fontWeight: "700" },
   message: { color: "#9B2C2C", fontSize: 12, marginTop: 10 },
   form: { marginTop: 14, gap: 9 },
-  input: { minHeight: 42, borderWidth: 1, borderColor: "#DDE5DE", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, color: "#28262C", backgroundColor: "#FFFFFF", fontSize: 13 },
+  input: { minHeight: 42, borderWidth: 1, borderColor: "#46514F", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, color: "#E1F2FE", backgroundColor: "#252B30", fontSize: 13 },
   optionRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   optionInput: { flex: 1 },
   remove: { color: "#9B2C2C", fontSize: 11 },
   addOption: { color: "#0A8754", fontWeight: "700", fontSize: 12, paddingVertical: 4 },
-  expiryLabel: { color: "#44534B", fontSize: 12, fontWeight: "700", marginTop: 4 },
+  expiryLabel: { color: "#D6E0DA", fontSize: 12, fontWeight: "700", marginTop: 4 },
   durations: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  duration: { borderRadius: 16, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDE5DE" },
+  duration: { borderRadius: 16, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: "#252B30", borderWidth: 1, borderColor: "#46514F" },
   durationActive: { backgroundColor: "#DBFE84", borderColor: "#0A8754" },
-  durationText: { color: "#44534B", fontSize: 11, fontWeight: "600" },
+  durationText: { color: "#D6E0DA", fontSize: 11, fontWeight: "600" },
   durationTextActive: { color: "#173B30" },
   publish: { alignItems: "center", justifyContent: "center", minHeight: 40, backgroundColor: "#0A8754", borderRadius: 10, marginTop: 4 },
-  publishText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  publishText: { color: "#252B30", fontWeight: "700", fontSize: 13 },
   disabled: { opacity: 0.6 },
-  empty: { color: "#65746D", fontSize: 12, marginTop: 14 },
-  pollCard: { marginTop: 14, padding: 13, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5EBE5" },
+  empty: { color: "#B4C0BA", fontSize: 12, marginTop: 14 },
+  pollCard: { marginTop: 14, padding: 13, borderRadius: 12, backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B" },
   question: { color: "#173B30", fontSize: 14, fontWeight: "700", lineHeight: 20 },
-  expiry: { color: "#8A9891", fontSize: 10, marginTop: 5 },
+  expiry: { color: "#AAB7B0", fontSize: 10, marginTop: 5 },
   answers: { gap: 7, marginTop: 12 },
-  answer: { padding: 9, borderRadius: 9, borderWidth: 1, borderColor: "#E5EBE5", backgroundColor: "#FFFFFF" },
-  answerSelected: { borderColor: "#0A8754", backgroundColor: "#F1F7F2" },
+  answer: { padding: 9, borderRadius: 9, borderWidth: 1, borderColor: "#3B454B", backgroundColor: "#252B30" },
+  answerSelected: { borderColor: "#0A8754", backgroundColor: "#34483F" },
   answerTop: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  answerLabel: { color: "#44534B", fontSize: 12, flex: 1 },
+  answerLabel: { color: "#D6E0DA", fontSize: 12, flex: 1 },
   answerPercent: { color: "#0A8754", fontSize: 11, fontWeight: "700" },
-  track: { height: 5, borderRadius: 5, overflow: "hidden", backgroundColor: "#EDF1ED", marginTop: 7 },
+  track: { height: 5, borderRadius: 5, overflow: "hidden", backgroundColor: "#46514F", marginTop: 7 },
   bar: { height: 5, borderRadius: 5, backgroundColor: "#0A8754" },
-  voteHint: { color: "#8A9891", fontSize: 10, marginTop: 9 },
+  voteHint: { color: "#AAB7B0", fontSize: 10, marginTop: 9 },
 });
