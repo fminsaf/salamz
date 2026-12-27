@@ -533,7 +533,7 @@ export default function CommunityScreen() {
               value={draft}
               onChangeText={setDraft}
               placeholder="Write something helpful…"
-              placeholderTextColor="#AAB7B0"
+              placeholderTextColor="rgba(225,242,254,0.68)"
               multiline
               maxLength={2000}
               textAlignVertical="top"
@@ -631,7 +631,7 @@ export default function CommunityScreen() {
             value={communityName}
             onChangeText={setCommunityName}
             placeholder="Community name"
-            placeholderTextColor="#AAB7B0"
+            placeholderTextColor="rgba(225,242,254,0.68)"
             maxLength={60}
             style={styles.formInput}
           />
@@ -639,7 +639,7 @@ export default function CommunityScreen() {
             value={communityDescription}
             onChangeText={setCommunityDescription}
             placeholder="What is this community about?"
-            placeholderTextColor="#AAB7B0"
+            placeholderTextColor="rgba(225,242,254,0.68)"
             maxLength={240}
             multiline
             style={[styles.formInput, styles.descriptionInput]}
@@ -648,7 +648,7 @@ export default function CommunityScreen() {
             value={communityLocation}
             onChangeText={setCommunityLocation}
             placeholder="Neighbourhood or city (optional)"
-            placeholderTextColor="#AAB7B0"
+            placeholderTextColor="rgba(225,242,254,0.68)"
             maxLength={80}
             style={styles.formInput}
           />
@@ -666,7 +666,7 @@ export default function CommunityScreen() {
         value={search}
         onChangeText={setSearch}
         placeholder="Search by name, place or topic"
-        placeholderTextColor="#AAB7B0"
+        placeholderTextColor="rgba(225,242,254,0.68)"
         style={styles.searchInput}
         accessibilityLabel="Search communities"
       />
@@ -708,88 +708,88 @@ export default function CommunityScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#191D20" },
+  screen: { flex: 1, backgroundColor: "#28262C" },
   content: { padding: 22, paddingTop: 58, paddingBottom: 48, alignItems: "center" },
   header: { width: "100%", maxWidth: 560, marginBottom: 28 },
   eyebrow: { color: "#0A8754", fontSize: 11, fontWeight: "700", letterSpacing: 1.4 },
   title: { color: "#E1F2FE", fontSize: 31, fontWeight: "800", letterSpacing: -0.8, marginTop: 9 },
-  subtitle: { color: "#B4C0BA", fontSize: 15, lineHeight: 23, marginTop: 8 },
+  subtitle: { color: "rgba(225,242,254,0.78)", fontSize: 15, lineHeight: 23, marginTop: 8 },
   feedback: { width: "100%", maxWidth: 560, padding: 12, borderRadius: 12, marginBottom: 18, overflow: "hidden" },
-  error: { color: "#FFB4AB", backgroundColor: "#472D2B" },
-  success: { color: "#A8E5C0", backgroundColor: "#243E33" },
+  error: { color: "#DBFE84", backgroundColor: "rgba(225,242,254,0.08)" },
+  success: { color: "#DBFE84", backgroundColor: "rgba(10,135,84,0.22)" },
   sectionHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: "#E1F2FE", fontSize: 18, fontWeight: "700" },
-  sectionHint: { color: "#AAB7B0", fontSize: 12, marginTop: 4 },
-  count: { color: "#DBFE84", backgroundColor: "#34483F", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
+  sectionHint: { color: "rgba(225,242,254,0.68)", fontSize: 12, marginTop: 4 },
+  count: { color: "#DBFE84", backgroundColor: "rgba(10,135,84,0.22)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, overflow: "hidden", fontSize: 12, fontWeight: "700" },
   loader: { marginVertical: 24 },
   switcher: { gap: 8, paddingVertical: 14 },
-  communityTab: { borderRadius: 22, borderWidth: 1, borderColor: "#46514F", backgroundColor: "#252B30", paddingHorizontal: 15, paddingVertical: 10, maxWidth: 210 },
+  communityTab: { borderRadius: 22, borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", backgroundColor: "rgba(225,242,254,0.07)", paddingHorizontal: 15, paddingVertical: 10, maxWidth: 210 },
   communityTabActive: { backgroundColor: "#0A8754", borderColor: "#0A8754" },
-  communityTabText: { color: "#D6E0DA", fontSize: 13, fontWeight: "600" },
+  communityTabText: { color: "rgba(225,242,254,0.88)", fontSize: 13, fontWeight: "600" },
   communityTabTextActive: { color: "#DBFE84" },
-  emptyJoined: { width: "100%", maxWidth: 560, backgroundColor: "#252B30", borderRadius: 16, borderWidth: 1, borderColor: "#3B454B", padding: 18, marginTop: 14 },
+  emptyJoined: { width: "100%", maxWidth: 560, backgroundColor: "rgba(225,242,254,0.07)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", padding: 18, marginTop: 14 },
   emptyTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700" },
-  emptyMessage: { color: "#AAB7B0", fontSize: 13, lineHeight: 20, marginTop: 6 },
+  emptyMessage: { color: "rgba(225,242,254,0.68)", fontSize: 13, lineHeight: 20, marginTop: 6 },
   activeCard: { width: "100%", maxWidth: 560, marginTop: 12 },
   activeHeading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   activeCopy: { flex: 1 },
   category: { color: "#DBFE84", fontSize: 10, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase" },
   activeTitle: { color: "#E1F2FE", fontSize: 22, fontWeight: "800", marginTop: 5 },
-  location: { color: "#AAB7B0", fontSize: 12, marginTop: 4 },
-  description: { color: "#B4C0BA", fontSize: 13, lineHeight: 19, marginTop: 7 },
-  leaveButton: { borderWidth: 1, borderColor: "#46514F", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
-  leaveText: { color: "#B4C0BA", fontSize: 12, fontWeight: "600" },
-  composer: { backgroundColor: "#252B30", borderColor: "#3B454B", borderWidth: 1, borderRadius: 16, padding: 15, marginTop: 18 },
+  location: { color: "rgba(225,242,254,0.68)", fontSize: 12, marginTop: 4 },
+  description: { color: "rgba(225,242,254,0.78)", fontSize: 13, lineHeight: 19, marginTop: 7 },
+  leaveButton: { borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
+  leaveText: { color: "rgba(225,242,254,0.78)", fontSize: 12, fontWeight: "600" },
+  composer: { backgroundColor: "rgba(225,242,254,0.07)", borderColor: "rgba(225,242,254,0.18)", borderWidth: 1, borderRadius: 16, padding: 15, marginTop: 18 },
   composerTitle: { color: "#E1F2FE", fontSize: 14, fontWeight: "700" },
-  postTypeLabel: { color: "#B4C0BA", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 9 },
+  postTypeLabel: { color: "rgba(225,242,254,0.78)", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 9 },
   postTypeSelectorWrap: { position: "relative", alignSelf: "flex-start", zIndex: 20, marginBottom: 4 },
-  postTypeSelector: { minWidth: 190, minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 13, borderWidth: 1, borderColor: "#53615B", backgroundColor: "#30383D", paddingHorizontal: 14 },
+  postTypeSelector: { minWidth: 190, minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 13, borderWidth: 1, borderColor: "rgba(225,242,254,0.24)", backgroundColor: "rgba(225,242,254,0.10)", paddingHorizontal: 14 },
   postTypeSelectorText: { color: "#E1F2FE", fontSize: 13, fontWeight: "700" },
   postTypeSelectorChevron: { color: "#DBFE84", fontSize: 18, marginLeft: 18 },
   menuDismiss: { ...StyleSheet.absoluteFill, position: "absolute", zIndex: 1 },
-  postTypePopup: { position: "absolute", top: 48, left: 0, minWidth: 220, borderRadius: 14, padding: 6, backgroundColor: "#30383D", borderWidth: 1, borderColor: "#53615B", zIndex: 30, elevation: 12, shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } },
+  postTypePopup: { position: "absolute", top: 48, left: 0, minWidth: 220, borderRadius: 14, padding: 6, backgroundColor: "rgba(225,242,254,0.10)", borderWidth: 1, borderColor: "rgba(225,242,254,0.24)", zIndex: 30, elevation: 12, shadowColor: "#28262C", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } },
   postTypePopupItem: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 11, borderRadius: 9 },
-  postTypePopupItemSelected: { backgroundColor: "#34483F" },
-  postTypePopupText: { color: "#D6E0DA", fontSize: 13 },
+  postTypePopupItemSelected: { backgroundColor: "rgba(10,135,84,0.22)" },
+  postTypePopupText: { color: "rgba(225,242,254,0.88)", fontSize: 13 },
   postTypePopupTextSelected: { color: "#DBFE84", fontWeight: "700" },
   postTypeCheck: { color: "#DBFE84", fontWeight: "800" },
-  postTypeChip: { borderRadius: 18, borderWidth: 1, borderColor: "#46514F", backgroundColor: "#252B30", paddingHorizontal: 12, paddingVertical: 8 },
-  postTypeChipSelected: { backgroundColor: "#34483F", borderColor: "#0A8754" },
-  postTypeText: { color: "#B4C0BA", fontSize: 12, fontWeight: "600" },
+  postTypeChip: { borderRadius: 18, borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", backgroundColor: "rgba(225,242,254,0.07)", paddingHorizontal: 12, paddingVertical: 8 },
+  postTypeChipSelected: { backgroundColor: "rgba(10,135,84,0.22)", borderColor: "#0A8754" },
+  postTypeText: { color: "rgba(225,242,254,0.78)", fontSize: 12, fontWeight: "600" },
   postTypeTextSelected: { color: "#DBFE84" },
   postInput: { minHeight: 76, color: "#E1F2FE", fontSize: 14, paddingTop: 12, paddingBottom: 8 },
   composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   composerActions: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
   attachImageButton: { paddingVertical: 8 },
   attachImageText: { color: "#DBFE84", fontSize: 12, fontWeight: "700" },
-  characterCount: { color: "#AAB7B0", fontSize: 11 },
+  characterCount: { color: "rgba(225,242,254,0.68)", fontSize: 11 },
   pendingImageWrap: { marginBottom: 12 },
-  pendingImage: { width: "100%", height: 190, borderRadius: 12, backgroundColor: "#30383D" },
+  pendingImage: { width: "100%", height: 190, borderRadius: 12, backgroundColor: "rgba(225,242,254,0.10)" },
   removeImageButton: { alignSelf: "flex-start", paddingVertical: 8 },
-  removeImageText: { color: "#FFB4AB", fontSize: 12, fontWeight: "600" },
+  removeImageText: { color: "#DBFE84", fontSize: 12, fontWeight: "600" },
   primaryButton: { backgroundColor: "#0A8754", borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, alignItems: "center", justifyContent: "center", minHeight: 38 },
   primaryButtonText: { color: "#DBFE84", fontSize: 13, fontWeight: "700" },
   buttonDisabled: { opacity: 0.55 },
   feedHeader: { marginTop: 24, marginBottom: 10 },
-  postCard: { backgroundColor: "#252B30", borderColor: "#3B454B", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
+  postCard: { backgroundColor: "rgba(225,242,254,0.07)", borderColor: "rgba(225,242,254,0.18)", borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 9 },
   authorButton: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
   postAuthor: { color: "#E1F2FE", fontSize: 13, fontWeight: "700" },
-  postDate: { color: "#AAB7B0", fontSize: 10, marginTop: 3 },
-  postTypeBadge: { color: "#DBFE84", backgroundColor: "#34483F", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
-  postContent: { color: "#D6E0DA", fontSize: 14, lineHeight: 21, marginTop: 10 },
-  postImage: { width: "100%", height: 220, borderRadius: 12, marginTop: 12, backgroundColor: "#30383D" },
-  emptyFeed: { width: "100%", backgroundColor: "#252B30", borderRadius: 15, borderWidth: 1, borderColor: "#3B454B", padding: 17, marginTop: 12 },
+  postDate: { color: "rgba(225,242,254,0.68)", fontSize: 10, marginTop: 3 },
+  postTypeBadge: { color: "#DBFE84", backgroundColor: "rgba(10,135,84,0.22)", alignSelf: "flex-start", borderRadius: 12, overflow: "hidden", paddingHorizontal: 9, paddingVertical: 5, fontSize: 10, fontWeight: "700", marginTop: 10 },
+  postContent: { color: "rgba(225,242,254,0.88)", fontSize: 14, lineHeight: 21, marginTop: 10 },
+  postImage: { width: "100%", height: 220, borderRadius: 12, marginTop: 12, backgroundColor: "rgba(225,242,254,0.10)" },
+  emptyFeed: { width: "100%", backgroundColor: "rgba(225,242,254,0.07)", borderRadius: 15, borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", padding: 17, marginTop: 12 },
   discoverHeader: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 32, marginBottom: 14 },
   discoverCopy: { flex: 1 },
-  createToggle: { backgroundColor: "#34483F", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
+  createToggle: { backgroundColor: "rgba(10,135,84,0.22)", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
   createToggleText: { color: "#DBFE84", fontSize: 12, fontWeight: "700" },
-  formCard: { width: "100%", maxWidth: 560, backgroundColor: "#252B30", borderColor: "#3B454B", borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 14, gap: 10 },
+  formCard: { width: "100%", maxWidth: 560, backgroundColor: "rgba(225,242,254,0.07)", borderColor: "rgba(225,242,254,0.18)", borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 14, gap: 10 },
   formTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700", marginBottom: 2 },
-  formInput: { borderWidth: 1, borderColor: "#46514F", borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, color: "#E1F2FE", fontSize: 14 },
+  formInput: { borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", borderRadius: 11, paddingHorizontal: 12, paddingVertical: 11, color: "#E1F2FE", fontSize: 14 },
   descriptionInput: { minHeight: 72, textAlignVertical: "top" },
   createButton: { marginTop: 2 },
-  searchInput: { width: "100%", maxWidth: 560, borderWidth: 1, borderColor: "#46514F", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: "#E1F2FE", fontSize: 14, backgroundColor: "#252B30", marginBottom: 8 },
-  discoverCard: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 15, padding: 14, marginTop: 9 },
+  searchInput: { width: "100%", maxWidth: 560, borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: "#E1F2FE", fontSize: 14, backgroundColor: "rgba(225,242,254,0.07)", marginBottom: 8 },
+  discoverCard: { width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "rgba(225,242,254,0.07)", borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", borderRadius: 15, padding: 14, marginTop: 9 },
   discoverDetails: { flex: 1 },
   discoverTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "700", marginTop: 5 },
   joinButton: { minWidth: 66, minHeight: 36, borderRadius: 18, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
