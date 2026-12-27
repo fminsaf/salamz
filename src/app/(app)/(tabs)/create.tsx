@@ -3,11 +3,11 @@ import { router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 
 const options = [
-  { icon: "＋", title: "Create a post", detail: "Share something with the feed", route: "/feed" },
-  { icon: "۞", title: "Share a Quran verse", detail: "Share a verse with its reference", route: "/library" },
-  { icon: "◈", title: "Share a Hadith", detail: "Share a narration with its source", route: "/library" },
-  { icon: "؟", title: "Ask a question", detail: "Start a thoughtful community discussion", route: "/mahalla" },
-  { icon: "⌂", title: "Post to Mahalla", detail: "Share with one of your communities", route: "/mahalla" },
+  { icon: "＋", title: "Create a post", detail: "Share something with the feed", route: "/create/post" },
+  { icon: "۞", title: "Share a Quran verse", detail: "Share a verse with its reference", route: "/create/quran" },
+  { icon: "◈", title: "Share a Hadith", detail: "Share a narration with its source", route: "/create/hadith" },
+  { icon: "؟", title: "Ask a question", detail: "Start a thoughtful community discussion", route: "/create/question" },
+  { icon: "⌂", title: "Post to Mahalla", detail: "Share with one of your communities", route: "/create/mahalla" },
 ];
 
 export default function CreateScreen() {
