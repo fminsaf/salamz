@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     height: 240,
     borderRadius: 12,
     marginTop: 14,
-    backgroundColor: "#E9F0EA",
+    backgroundColor: "#30383D",
   },
   sectionSeparator: {
     height: 20,
