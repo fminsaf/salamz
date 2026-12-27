@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -55,6 +55,7 @@ export function AppHeader({ title, home = false }: Props) {
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
             </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.panelScroll}>
             {drawer === "settings" ? (
               <>
                 <Text style={styles.panelHint}>Make Salamz work the way you need.</Text>
@@ -71,6 +72,7 @@ export function AppHeader({ title, home = false }: Props) {
                 <Pressable style={styles.signOut} onPress={() => openRoute("/settings/account")}><Text style={styles.signOutText}>Account & sign out</Text></Pressable>
               </>
             )}
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -88,11 +90,12 @@ const styles = StyleSheet.create({
   avatarText: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
   modalRoot: { flex: 1, paddingHorizontal: 10, paddingTop: 66, alignItems: "stretch" },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8, 12, 10, 0.72)" },
-  panel: { minHeight: 360, maxHeight: "84%", borderRadius: 24, padding: 22, backgroundColor: "#22272B", borderWidth: 1, borderColor: "#46514F", shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 18 },
+  panel: { minHeight: 300, maxHeight: "90%", borderRadius: 24, padding: 22, backgroundColor: "#22272B", borderWidth: 1, borderColor: "#46514F", shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 18 },
   compactPanel: { width: "100%" },
   widePanel: { width: "100%", maxWidth: 390 },
   leftPanel: { alignSelf: "flex-start" },
   rightPanel: { alignSelf: "flex-end" },
+  panelScroll: { paddingBottom: 4 },
   panelTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
   panelEyebrow: { color: "#DBFE84", fontSize: 10, fontWeight: "800", letterSpacing: 1.5, marginBottom: 5 },
   panelTitle: { color: "#F2F6F4", fontSize: 23, fontWeight: "700" },
