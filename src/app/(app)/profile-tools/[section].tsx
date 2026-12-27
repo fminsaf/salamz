@@ -29,9 +29,9 @@ export default function ProfileToolsScreen() {
         <View style={styles.card}>
           <View style={styles.avatar}><Text style={styles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
           <Text style={styles.label}>Display name</Text>
-          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="#83928A" style={styles.input} />
+          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="rgba(225,242,254,0.58)" style={styles.input} />
           <Text style={styles.label}>About you</Text>
-          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor="#83928A" multiline style={[styles.input, styles.bio]} />
+          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor="rgba(225,242,254,0.58)" multiline style={[styles.input, styles.bio]} />
           <Pressable onPress={() => setSaved(true)} style={styles.primary}><Text style={styles.primaryText}>{saved ? "Preview saved" : "Save profile preview"}</Text></Pressable>
           <Text style={styles.note}>This screen is currently a UI preview; profile updates will be connected to your Supabase profile next.</Text>
         </View>
@@ -47,23 +47,23 @@ export default function ProfileToolsScreen() {
   );
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#191D20" },
+  screen: { flex: 1, backgroundColor: "#28262C" },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 44, width: "100%", maxWidth: 660, alignSelf: "center" },
   back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: 8 },
   backText: { color: "#DBFE84", fontSize: 13, fontWeight: "700" },
-  heading: { color: "#F2F6F4", fontSize: 28, fontWeight: "800", marginTop: 6 },
-  description: { color: "#B4C0BA", fontSize: 14, lineHeight: 22, marginTop: 7, marginBottom: 22 },
-  card: { backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 19, padding: 18 },
+  heading: { color: "#E1F2FE", fontSize: 28, fontWeight: "800", marginTop: 6 },
+  description: { color: "rgba(225,242,254,0.78)", fontSize: 14, lineHeight: 22, marginTop: 7, marginBottom: 22 },
+  card: { backgroundColor: "rgba(225,242,254,0.07)", borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", borderRadius: 19, padding: 18 },
   avatar: { width: 70, height: 70, borderRadius: 35, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", marginBottom: 18, borderWidth: 2, borderColor: "#DBFE84" },
-  avatarText: { color: "#FFFFFF", fontSize: 27, fontWeight: "800" },
+  avatarText: { color: "#E1F2FE", fontSize: 27, fontWeight: "800" },
   label: { color: "#E1F2FE", fontSize: 13, fontWeight: "700", marginBottom: 7, marginTop: 12 },
-  input: { backgroundColor: "#30383D", borderWidth: 1, borderColor: "#46514F", borderRadius: 12, padding: 13, color: "#F2F6F4", fontSize: 14 },
+  input: { backgroundColor: "rgba(225,242,254,0.10)", borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", borderRadius: 12, padding: 13, color: "#E1F2FE", fontSize: 14 },
   bio: { minHeight: 100, textAlignVertical: "top" },
   primary: { minHeight: 46, backgroundColor: "#0A8754", borderRadius: 13, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 18 },
-  primaryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
-  note: { color: "#AAB7B0", fontSize: 11, lineHeight: 17, marginTop: 12 },
-  empty: { alignItems: "center", backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 19, padding: 24 },
+  primaryText: { color: "#E1F2FE", fontWeight: "800", fontSize: 13 },
+  note: { color: "rgba(225,242,254,0.68)", fontSize: 11, lineHeight: 17, marginTop: 12 },
+  empty: { alignItems: "center", backgroundColor: "rgba(225,242,254,0.07)", borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", borderRadius: 19, padding: 24 },
   emptyIcon: { color: "#DBFE84", fontSize: 36, marginBottom: 12 },
   emptyTitle: { color: "#E1F2FE", fontSize: 17, fontWeight: "800", textAlign: "center" },
-  emptyText: { color: "#B4C0BA", fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 8 },
+  emptyText: { color: "rgba(225,242,254,0.78)", fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 8 },
 });
