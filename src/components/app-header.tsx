@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   closeButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(225,242,254,0.14)", alignItems: "center", justifyContent: "center" },
   closeText: { color: "#E1F2FE", fontSize: 25, lineHeight: 28 },
   panelHint: { color: "rgba(225,242,254,0.78)", fontSize: 14, lineHeight: 21, marginBottom: 14 },
-  menuRow: { minHeight: 54, borderBottomWidth: 1, borderBottomColor: "#394248", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  menuRow: { minHeight: 54, borderBottomWidth: 1, borderBottomColor: "rgba(225,242,254,0.14)", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   menuText: { color: "#E1F2FE", fontSize: 15, fontWeight: "600" },
   chevron: { color: "#DBFE84", fontSize: 24 },
   profileBlock: { alignItems: "center", paddingVertical: 14, gap: 10, borderRadius: 18, backgroundColor: "rgba(10,135,84,0.18)", marginBottom: 12 },
