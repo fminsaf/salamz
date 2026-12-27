@@ -15,10 +15,10 @@ const settingsItems: MenuItem[] = [
   { label: "About Salamz", route: "/settings/about" },
 ];
 const profileItems: MenuItem[] = [
-  { label: "Edit profile", route: "/profile/edit" },
-  { label: "Saved posts", route: "/profile/saved" },
-  { label: "Bookmarks", route: "/profile/bookmarks" },
-  { label: "Reading activity", route: "/profile/activity" },
+  { label: "Edit profile", route: "/profile-tools/edit" },
+  { label: "Saved posts", route: "/profile-tools/saved" },
+  { label: "Bookmarks", route: "/profile-tools/bookmarks" },
+  { label: "Reading activity", route: "/profile-tools/activity" },
   { label: "Account settings", route: "/settings/account" },
 ];
 
@@ -66,7 +66,7 @@ export function AppHeader({ title, home = false }: Props) {
                 <View style={styles.profileBlock}>
                   <View style={styles.largeAvatar}><Text style={styles.largeAvatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
                   <Text style={styles.email}>{session?.user.email ?? "Salamz member"}</Text>
-                  <Pressable style={styles.profileEdit} onPress={() => openRoute("/profile/edit")}><Text style={styles.profileEditText}>View and edit profile</Text></Pressable>
+                  <Pressable style={styles.profileEdit} onPress={() => openRoute("/profile-tools/edit")}><Text style={styles.profileEditText}>View and edit profile</Text></Pressable>
                 </View>
                 {profileItems.map((item) => <Pressable key={item.label} style={styles.menuRow} onPress={() => openRoute(item.route)}><Text style={styles.menuText}>{item.label}</Text><Text style={styles.chevron}>›</Text></Pressable>)}
                 <Pressable style={styles.signOut} onPress={() => openRoute("/settings/account")}><Text style={styles.signOutText}>Account & sign out</Text></Pressable>
