@@ -33,9 +33,9 @@ export default function CreateActionScreen() {
       <Text style={styles.heading}>{item.title}</Text>
       <Text style={styles.description}>{item.description}</Text>
       <View style={styles.card}>
-        {(key === "quran" || key === "hadith") ? <><Text style={styles.label}>Reference</Text><TextInput value={reference} onChangeText={setReference} placeholder={key === "quran" ? "Surah and verse" : "Collection and hadith number"} placeholderTextColor="#83928A" style={styles.input} /></> : null}
+        {(key === "quran" || key === "hadith") ? <><Text style={styles.label}>Reference</Text><TextInput value={reference} onChangeText={setReference} placeholder={key === "quran" ? "Surah and verse" : "Collection and hadith number"} placeholderTextColor="rgba(225,242,254,0.58)" style={styles.input} /></> : null}
         <Text style={styles.label}>Your message</Text>
-        <TextInput value={draft} onChangeText={setDraft} placeholder={item.placeholder} placeholderTextColor="#83928A" multiline maxLength={2000} textAlignVertical="top" style={[styles.input, styles.message]} />
+        <TextInput value={draft} onChangeText={setDraft} placeholder={item.placeholder} placeholderTextColor="rgba(225,242,254,0.58)" multiline maxLength={2000} textAlignVertical="top" style={[styles.input, styles.message]} />
         <Text style={styles.counter}>{draft.length}/2000</Text>
         <Pressable onPress={proceed} style={styles.primary}><Text style={styles.primaryText}>{item.action}</Text></Pressable>
       </View>
@@ -44,25 +44,25 @@ export default function CreateActionScreen() {
   );
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#191D20" },
+  screen: { flex: 1, backgroundColor: "#28262C" },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 44, width: "100%", maxWidth: 660, alignSelf: "center" },
   back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: 8 },
   backText: { color: "#DBFE84", fontSize: 13, fontWeight: "700" },
-  heading: { color: "#F2F6F4", fontSize: 28, fontWeight: "800", marginTop: 6 },
-  description: { color: "#B4C0BA", fontSize: 14, lineHeight: 22, marginTop: 7, marginBottom: 22 },
-  card: { backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 19, padding: 18 },
+  heading: { color: "#E1F2FE", fontSize: 28, fontWeight: "800", marginTop: 6 },
+  description: { color: "rgba(225,242,254,0.78)", fontSize: 14, lineHeight: 22, marginTop: 7, marginBottom: 22 },
+  card: { backgroundColor: "rgba(225,242,254,0.07)", borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", borderRadius: 19, padding: 18 },
   label: { color: "#E1F2FE", fontSize: 13, fontWeight: "700", marginBottom: 7, marginTop: 12 },
-  input: { backgroundColor: "#30383D", borderWidth: 1, borderColor: "#46514F", borderRadius: 12, padding: 13, color: "#F2F6F4", fontSize: 14 },
+  input: { backgroundColor: "rgba(225,242,254,0.10)", borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", borderRadius: 12, padding: 13, color: "#E1F2FE", fontSize: 14 },
   message: { minHeight: 150, textAlignVertical: "top" },
-  counter: { color: "#AAB7B0", fontSize: 11, textAlign: "right", marginTop: 7 },
+  counter: { color: "rgba(225,242,254,0.68)", fontSize: 11, textAlign: "right", marginTop: 7 },
   primary: { minHeight: 46, backgroundColor: "#0A8754", borderRadius: 13, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 18 },
-  primaryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
-  preview: { marginTop: 18, backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 19, padding: 18 },
+  primaryText: { color: "#E1F2FE", fontWeight: "800", fontSize: 13 },
+  preview: { marginTop: 18, backgroundColor: "rgba(225,242,254,0.07)", borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", borderRadius: 19, padding: 18 },
   previewEyebrow: { color: "#DBFE84", fontSize: 10, fontWeight: "800", letterSpacing: 1.3 },
   previewTitle: { color: "#E1F2FE", fontSize: 17, fontWeight: "800", marginTop: 9 },
   reference: { color: "#DBFE84", fontSize: 12, marginTop: 7 },
-  previewText: { color: "#D6E0DA", fontSize: 14, lineHeight: 22, marginTop: 10 },
-  note: { color: "#AAB7B0", fontSize: 11, lineHeight: 17, marginTop: 14 },
-  secondary: { backgroundColor: "#34483F", borderRadius: 12, padding: 13, alignItems: "center", marginTop: 15 },
+  previewText: { color: "rgba(225,242,254,0.88)", fontSize: 14, lineHeight: 22, marginTop: 10 },
+  note: { color: "rgba(225,242,254,0.68)", fontSize: 11, lineHeight: 17, marginTop: 14 },
+  secondary: { backgroundColor: "rgba(10,135,84,0.22)", borderRadius: 12, padding: 13, alignItems: "center", marginTop: 15 },
   secondaryText: { color: "#DBFE84", fontWeight: "800" },
 });
