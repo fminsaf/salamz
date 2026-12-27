@@ -206,7 +206,7 @@ export default function FeedScreen() {
       ListEmptyComponent={
         <View style={styles.emptyState}>
           {loading ? (
-            <ActivityIndicator color="#174C3B" />
+            <ActivityIndicator color="#DBFE84" />
           ) : (
             <>
               <Text style={styles.emptyTitle}>Your feed starts here</Text>
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   eyebrow: {
-    color: "#398365",
+    color: "#DBFE84",
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.4,
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   error: {
-    color: "#9B2C2C",
-    backgroundColor: "#FCE8E8",
+    color: "#FFB4AB",
+    backgroundColor: "#472D2B",
     borderRadius: 12,
     overflow: "hidden",
     padding: 12,
@@ -282,14 +282,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   sectionTitle: {
-    color: "#173B30",
+    color: "#E1F2FE",
     fontSize: 18,
     fontWeight: "700",
     textAlign: "left",
   },
   sectionCount: {
-    color: "#398365",
-    backgroundColor: "#E6F3EC",
+    color: "#DBFE84",
+    backgroundColor: "#34483F",
     borderRadius: 14,
     overflow: "hidden",
     paddingHorizontal: 9,
@@ -304,8 +304,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E5EBE5",
-    backgroundColor: "#FFFFFF",
+    borderColor: "#3B454B",
+    backgroundColor: "#252B30",
     marginBottom: 10,
   },
   postMeta: {
@@ -322,25 +322,25 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   postAuthor: {
-    color: "#173B30",
+    color: "#E1F2FE",
     fontSize: 14,
     fontWeight: "700",
     textAlign: "left",
   },
   postCommunity: {
-    color: "#398365",
+    color: "#DBFE84",
     fontSize: 12,
     fontWeight: "600",
     marginTop: 3,
     textAlign: "left",
   },
   postDate: {
-    color: "#91A098",
+    color: "#AAB7B0",
     fontSize: 11,
     textAlign: "left",
   },
   postContent: {
-    color: "#44534B",
+    color: "#D6E0DA",
     fontSize: 14,
     lineHeight: 21,
     marginTop: 14,
@@ -364,17 +364,17 @@ const styles = StyleSheet.create({
     padding: 22,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#E8EDE8",
-    backgroundColor: "#FFFFFF",
+    borderColor: "#3B454B",
+    backgroundColor: "#252B30",
   },
   emptyTitle: {
-    color: "#173B30",
+    color: "#E1F2FE",
     fontSize: 17,
     fontWeight: "700",
     textAlign: "left",
   },
   emptyMessage: {
-    color: "#65746D",
+    color: "#B4C0BA",
     fontSize: 14,
     lineHeight: 21,
     marginTop: 8,
