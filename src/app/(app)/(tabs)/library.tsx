@@ -21,17 +21,17 @@ export default function LibraryScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#191D20" },
+  screen: { flex: 1, backgroundColor: "#28262C" },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36, maxWidth: 620, width: "100%", alignSelf: "center" },
   heading: { color: "#E1F2FE", fontSize: 27, fontWeight: "700", marginTop: 10 },
-  subheading: { color: "#B4C0BA", fontSize: 14, lineHeight: 22, marginTop: 8, marginBottom: 22 },
-  card: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, backgroundColor: "#252B30", marginBottom: 11, borderWidth: 1, borderColor: "rgba(225,242,254,0.08)" },
+  subheading: { color: "rgba(225,242,254,0.78)", fontSize: 14, lineHeight: 22, marginTop: 8, marginBottom: 22 },
+  card: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, backgroundColor: "rgba(225,242,254,0.07)", marginBottom: 11, borderWidth: 1, borderColor: "rgba(225,242,254,0.08)" },
   iconWrap: { width: 48, height: 48, borderRadius: 15, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
   icon: { color: "#DBFE84", fontSize: 23 },
   cardBody: { flex: 1 },
   title: { color: "#E1F2FE", fontSize: 15, fontWeight: "700" },
   arabic: { color: "#DBFE84", fontSize: 13, marginTop: 3 },
-  description: { color: "#B4C0BA", fontSize: 12, lineHeight: 18, marginTop: 5 },
+  description: { color: "rgba(225,242,254,0.78)", fontSize: 12, lineHeight: 18, marginTop: 5 },
   arrow: { color: "#DBFE84", fontSize: 25 },
-  note: { color: "#AAB7B0", fontSize: 11, lineHeight: 17, marginTop: 12 },
+  note: { color: "rgba(225,242,254,0.68)", fontSize: 11, lineHeight: 17, marginTop: 12 },
 });
