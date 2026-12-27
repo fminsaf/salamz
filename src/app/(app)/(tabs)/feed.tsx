@@ -226,7 +226,7 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#191D20",
+    backgroundColor: "#28262C",
   },
   listContent: {
     flexGrow: 1,
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   error: {
-    color: "#FFB4AB",
-    backgroundColor: "#472D2B",
+    color: "#DBFE84",
+    backgroundColor: "rgba(225,242,254,0.08)",
     borderRadius: 12,
     overflow: "hidden",
     padding: 12,
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   },
   sectionCount: {
     color: "#DBFE84",
-    backgroundColor: "#34483F",
+    backgroundColor: "rgba(10,135,84,0.22)",
     borderRadius: 14,
     overflow: "hidden",
     paddingHorizontal: 9,
@@ -304,8 +304,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#3B454B",
-    backgroundColor: "#252B30",
+    borderColor: "rgba(225,242,254,0.18)",
+    backgroundColor: "rgba(225,242,254,0.07)",
     marginBottom: 10,
   },
   postMeta: {
@@ -335,12 +335,12 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   postDate: {
-    color: "#AAB7B0",
+    color: "rgba(225,242,254,0.68)",
     fontSize: 11,
     textAlign: "left",
   },
   postContent: {
-    color: "#D6E0DA",
+    color: "rgba(225,242,254,0.88)",
     fontSize: 14,
     lineHeight: 21,
     marginTop: 14,
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     height: 240,
     borderRadius: 12,
     marginTop: 14,
-    backgroundColor: "#30383D",
+    backgroundColor: "rgba(225,242,254,0.10)",
   },
   sectionSeparator: {
     height: 20,
@@ -364,8 +364,8 @@ const styles = StyleSheet.create({
     padding: 22,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#3B454B",
-    backgroundColor: "#252B30",
+    borderColor: "rgba(225,242,254,0.18)",
+    backgroundColor: "rgba(225,242,254,0.07)",
   },
   emptyTitle: {
     color: "#E1F2FE",
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   emptyMessage: {
-    color: "#B4C0BA",
+    color: "rgba(225,242,254,0.78)",
     fontSize: 14,
     lineHeight: 21,
     marginTop: 8,
