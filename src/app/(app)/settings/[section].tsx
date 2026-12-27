@@ -34,7 +34,7 @@ export default function SettingsDetailScreen() {
   const renderSwitch = (label: string, detail: string, name: string) => (
     <View key={name} style={styles.settingRow}>
       <View style={styles.settingCopy}><Text style={styles.settingTitle}>{label}</Text><Text style={styles.settingDetail}>{detail}</Text></View>
-      <Switch value={!!toggles[name]} onValueChange={() => toggle(name)} trackColor={{ false: "#46514F", true: "#0A8754" }} thumbColor={toggles[name] ? "#DBFE84" : "#E1F2FE"} />
+      <Switch value={!!toggles[name]} onValueChange={() => toggle(name)} trackColor={{ false: "rgba(225,242,254,0.22)", true: "#0A8754" }} thumbColor={toggles[name] ? "#DBFE84" : "#E1F2FE"} />
     </View>
   );
 
@@ -66,12 +66,12 @@ const styles = StyleSheet.create({
   description: { color: "rgba(225,242,254,0.78)", fontSize: 14, lineHeight: 22, marginTop: 7, marginBottom: 22 },
   card: { backgroundColor: "rgba(225,242,254,0.07)", borderWidth: 1, borderColor: "rgba(225,242,254,0.18)", borderRadius: 19, padding: 17, marginBottom: 14 },
   groupTitle: { color: "#E1F2FE", fontSize: 15, fontWeight: "800", marginBottom: 12 },
-  choice: { minHeight: 48, borderBottomWidth: 1, borderBottomColor: "#394248", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 },
+  choice: { minHeight: 48, borderBottomWidth: 1, borderBottomColor: "rgba(225,242,254,0.14)", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 },
   choiceSelected: { backgroundColor: "#303B36", borderRadius: 10, paddingHorizontal: 10, borderBottomWidth: 0 },
   choiceText: { color: "rgba(225,242,254,0.88)", fontSize: 14 },
   choiceTextSelected: { color: "#DBFE84", fontWeight: "700" },
   choiceMark: { color: "#DBFE84", fontSize: 17 },
-  settingRow: { minHeight: 70, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottomWidth: 1, borderBottomColor: "#394248" },
+  settingRow: { minHeight: 70, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, borderBottomWidth: 1, borderBottomColor: "rgba(225,242,254,0.14)" },
   settingCopy: { flex: 1, paddingVertical: 10 },
   settingTitle: { color: "#E1F2FE", fontSize: 14, fontWeight: "700" },
   settingDetail: { color: "rgba(225,242,254,0.68)", fontSize: 12, lineHeight: 17, marginTop: 4 },
