@@ -167,8 +167,8 @@ export function CommunityPostComments({ postId }: Props) {
 const styles = StyleSheet.create({
   container: { borderTopWidth: 1, borderTopColor: "#3B454B", marginTop: 14, paddingTop: 10 },
   toggle: { minHeight: 34, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  toggleText: { color: "#0A8754", fontSize: 13, fontWeight: "700" },
-  chevron: { color: "#0A8754", fontSize: 18, fontWeight: "600" },
+  toggleText: { color: "#DBFE84", fontSize: 13, fontWeight: "700" },
+  chevron: { color: "#DBFE84", fontSize: 18, fontWeight: "600" },
   panel: { paddingTop: 8, gap: 9 },
   loader: { paddingVertical: 12 },
   comment: { backgroundColor: "#30383D", borderRadius: 10, padding: 10 },
@@ -183,6 +183,6 @@ const styles = StyleSheet.create({
   composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   counter: { color: "#AAB7B0", fontSize: 10 },
   sendButton: { minHeight: 34, borderRadius: 17, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", paddingHorizontal: 15 },
-  sendText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  sendText: { color: "#DBFE84", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
 });
