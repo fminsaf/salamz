@@ -141,7 +141,7 @@ export function CommunityPostComments({ postId }: Props) {
             value={draft}
             onChangeText={setDraft}
             placeholder="Write a comment…"
-            placeholderTextColor="#8A9891"
+            placeholderTextColor="#AAB7B0"
             multiline
             maxLength={1000}
             accessibilityLabel="Write a comment"
@@ -165,23 +165,23 @@ export function CommunityPostComments({ postId }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { borderTopWidth: 1, borderTopColor: "#EEF1ED", marginTop: 14, paddingTop: 10 },
+  container: { borderTopWidth: 1, borderTopColor: "#3B454B", marginTop: 14, paddingTop: 10 },
   toggle: { minHeight: 34, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   toggleText: { color: "#0A8754", fontSize: 13, fontWeight: "700" },
   chevron: { color: "#0A8754", fontSize: 18, fontWeight: "600" },
   panel: { paddingTop: 8, gap: 9 },
   loader: { paddingVertical: 12 },
-  comment: { backgroundColor: "#F7F9F6", borderRadius: 10, padding: 10 },
+  comment: { backgroundColor: "#30383D", borderRadius: 10, padding: 10 },
   commentHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  author: { color: "#28262C", fontSize: 12, fontWeight: "700" },
-  deleteText: { color: "#9B2C2C", fontSize: 11, fontWeight: "600" },
-  commentText: { color: "#44534B", fontSize: 13, lineHeight: 19, marginTop: 5 },
-  date: { color: "#8A9891", fontSize: 10, marginTop: 5 },
-  empty: { color: "#65746D", fontSize: 12, paddingVertical: 5 },
-  error: { color: "#9B2C2C", fontSize: 12 },
-  input: { minHeight: 42, maxHeight: 100, borderWidth: 1, borderColor: "#DDE5DE", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, color: "#28262C", fontSize: 13, textAlignVertical: "top" },
+  author: { color: "#E1F2FE", fontSize: 12, fontWeight: "700" },
+  deleteText: { color: "#FFB4AB", fontSize: 11, fontWeight: "600" },
+  commentText: { color: "#D6E0DA", fontSize: 13, lineHeight: 19, marginTop: 5 },
+  date: { color: "#AAB7B0", fontSize: 10, marginTop: 5 },
+  empty: { color: "#B4C0BA", fontSize: 12, paddingVertical: 5 },
+  error: { color: "#FFB4AB", fontSize: 12 },
+  input: { minHeight: 42, maxHeight: 100, borderWidth: 1, borderColor: "#46514F", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, color: "#E1F2FE", fontSize: 13, textAlignVertical: "top" },
   composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  counter: { color: "#8A9891", fontSize: 10 },
+  counter: { color: "#AAB7B0", fontSize: 10 },
   sendButton: { minHeight: 34, borderRadius: 17, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", paddingHorizontal: 15 },
   sendText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
