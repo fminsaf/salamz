@@ -746,7 +746,7 @@ const styles = StyleSheet.create({
   postTypeSelector: { minWidth: 190, minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 13, borderWidth: 1, borderColor: "#53615B", backgroundColor: "#30383D", paddingHorizontal: 14 },
   postTypeSelectorText: { color: "#E1F2FE", fontSize: 13, fontWeight: "700" },
   postTypeSelectorChevron: { color: "#DBFE84", fontSize: 18, marginLeft: 18 },
-  menuDismiss: { ...StyleSheet.absoluteFillObject, position: "absolute", zIndex: 1 },
+  menuDismiss: { ...StyleSheet.absoluteFill, position: "absolute", zIndex: 1 },
   postTypePopup: { position: "absolute", top: 48, left: 0, minWidth: 220, borderRadius: 14, padding: 6, backgroundColor: "#30383D", borderWidth: 1, borderColor: "#53615B", zIndex: 30, elevation: 12, shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } },
   postTypePopupItem: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 11, borderRadius: 9 },
   postTypePopupItemSelected: { backgroundColor: "#34483F" },
