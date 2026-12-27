@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, Pressable, View } from "react-native";
+import { Stack, useLocalSearchParams, router } from "expo-router";
+import { AppHeader } from "@/components/app-header";
+import { useAuth } from "@/providers/auth-provider";
+
+const pages: Record<string, { title: string; description: string }> = {
+  edit: { title: "Edit profile", description: "Update the details other members see about you." },
+  saved: { title: "Saved posts", description: "Posts you save for another time will appear here." },
+  bookmarks: { title: "Bookmarks", description: "Keep your Quran, Hadith and learning references close." },
+  activity: { title: "Reading activity", description: "A private overview of your reading and learning." },
+};
+export default function ProfileToolsScreen() {
+  const { section = "saved" } = useLocalSearchParams<{ section: string }>();
+  const key = String(section).toLowerCase();
+  const page = pages[key] ?? pages.saved;
+  const { session } = useAuth();
+  const [displayName, setDisplayName] = useState("");
+  const [bio, setBio] = useState("");
+  const [saved, setSaved] = useState(false);
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Stack.Screen options={{ title: page.title }} />
+      <AppHeader title="الملف الشخصي" />
+      <Pressable onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹  Profile</Text></Pressable>
+      <Text style={styles.heading}>{page.title}</Text>
+      <Text style={styles.description}>{page.description}</Text>
+      {key === "edit" ? (
+        <View style={styles.card}>
+          <View style={styles.avatar}><Text style={styles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
+          <Text style={styles.label}>Display name</Text>
+          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="#83928A" style={styles.input} />
+          <Text style={styles.label}>About you</Text>
+          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor="#83928A" multiline style={[styles.input, styles.bio]} />
+          <Pressable onPress={() => setSaved(true)} style={styles.primary}><Text style={styles.primaryText}>{saved ? "Preview saved" : "Save profile preview"}</Text></Pressable>
+          <Text style={styles.note}>This screen is currently a UI preview; profile updates will be connected to your Supabase profile next.</Text>
+        </View>
+      ) : (
+        <View style={styles.empty}>
+          <Text style={styles.emptyIcon}>{key === "activity" ? "◷" : key === "bookmarks" ? "۞" : "▤"}</Text>
+          <Text style={styles.emptyTitle}>{key === "activity" ? "Your learning journey" : key === "bookmarks" ? "Your references, in one place" : "Nothing saved yet"}</Text>
+          <Text style={styles.emptyText}>{key === "activity" ? "Your reading progress and activity summary will appear here." : key === "bookmarks" ? "Bookmark a verse, narration or learning resource to find it here." : "Save a useful post from the Feed and return to it whenever you need."}</Text>
+          <Pressable onPress={() => router.push(key === "saved" ? "/feed" : "/library")} style={styles.primary}><Text style={styles.primaryText}>{key === "saved" ? "Explore the feed" : "Open the library"}</Text></Pressable>
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#191D20" },
+  content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 44, width: "100%", maxWidth: 660, alignSelf: "center" },
+  back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: 8 },
+  backText: { color: "#DBFE84", fontSize: 13, fontWeight: "700" },
+  heading: { color: "#F2F6F4", fontSize: 28, fontWeight: "800", marginTop: 6 },
+  description: { color: "#B4C0BA", fontSize: 14, lineHeight: 22, marginTop: 7, marginBottom: 22 },
+  card: { backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 19, padding: 18 },
+  avatar: { width: 70, height: 70, borderRadius: 35, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", marginBottom: 18, borderWidth: 2, borderColor: "#DBFE84" },
+  avatarText: { color: "#FFFFFF", fontSize: 27, fontWeight: "800" },
+  label: { color: "#E1F2FE", fontSize: 13, fontWeight: "700", marginBottom: 7, marginTop: 12 },
+  input: { backgroundColor: "#30383D", borderWidth: 1, borderColor: "#46514F", borderRadius: 12, padding: 13, color: "#F2F6F4", fontSize: 14 },
+  bio: { minHeight: 100, textAlignVertical: "top" },
+  primary: { minHeight: 46, backgroundColor: "#0A8754", borderRadius: 13, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 18 },
+  primaryText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13 },
+  note: { color: "#AAB7B0", fontSize: 11, lineHeight: 17, marginTop: 12 },
+  empty: { alignItems: "center", backgroundColor: "#252B30", borderWidth: 1, borderColor: "#3B454B", borderRadius: 19, padding: 24 },
+  emptyIcon: { color: "#DBFE84", fontSize: 36, marginBottom: 12 },
+  emptyTitle: { color: "#E1F2FE", fontSize: 17, fontWeight: "800", textAlign: "center" },
+  emptyText: { color: "#B4C0BA", fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 8 },
+});
