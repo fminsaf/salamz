@@ -3,9 +3,9 @@ import { NativeTabs } from "expo-router/native-tabs";
 export default function TabLayout() {
   return (
     <NativeTabs
-      backgroundColor="#28262C"
-      tintColor="#DBFE84"
-      labelStyle={{ fontSize: 10, fontWeight: "600" }}
+      backgroundColor="#E1F2FE"
+      tintColor="#0A8754"
+      labelStyle={{ fontSize: 10, fontWeight: "700" }}
     >
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
