@@ -22,15 +22,15 @@ export default function CreateScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#191D20" },
+  screen: { flex: 1, backgroundColor: "#28262C" },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36, maxWidth: 620, width: "100%", alignSelf: "center" },
   heading: { color: "#E1F2FE", fontSize: 26, lineHeight: 34, fontWeight: "700", marginTop: 10 },
-  subheading: { color: "#B4C0BA", fontSize: 14, lineHeight: 22, marginTop: 8, marginBottom: 24 },
-  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 17, backgroundColor: "#252B30", marginBottom: 11 },
+  subheading: { color: "rgba(225,242,254,0.78)", fontSize: 14, lineHeight: 22, marginTop: 8, marginBottom: 24 },
+  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 17, backgroundColor: "rgba(225,242,254,0.07)", marginBottom: 11 },
   iconWrap: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center" },
   icon: { color: "#DBFE84", fontSize: 23 },
   optionBody: { flex: 1 },
   optionTitle: { color: "#E1F2FE", fontSize: 14, fontWeight: "700" },
-  detail: { color: "#B4C0BA", fontSize: 12, marginTop: 4 },
+  detail: { color: "rgba(225,242,254,0.78)", fontSize: 12, marginTop: 4 },
   arrow: { color: "#DBFE84", fontSize: 25 },
 });
