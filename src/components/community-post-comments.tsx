@@ -141,7 +141,7 @@ export function CommunityPostComments({ postId }: Props) {
             value={draft}
             onChangeText={setDraft}
             placeholder="Write a comment…"
-            placeholderTextColor="#AAB7B0"
+            placeholderTextColor="rgba(225,242,254,0.68)"
             multiline
             maxLength={1000}
             accessibilityLabel="Write a comment"
@@ -155,7 +155,7 @@ export function CommunityPostComments({ postId }: Props) {
               disabled={!draft.trim() || submitting}
               style={[styles.sendButton, (!draft.trim() || submitting) && styles.disabled]}
             >
-              {submitting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.sendText}>Comment</Text>}
+              {submitting ? <ActivityIndicator color="#E1F2FE" size="small" /> : <Text style={styles.sendText}>Comment</Text>}
             </Pressable>
           </View>
         </View>
@@ -171,17 +171,17 @@ const styles = StyleSheet.create({
   chevron: { color: "#DBFE84", fontSize: 18, fontWeight: "600" },
   panel: { paddingTop: 8, gap: 9 },
   loader: { paddingVertical: 12 },
-  comment: { backgroundColor: "#30383D", borderRadius: 10, padding: 10 },
+  comment: { backgroundColor: "rgba(225,242,254,0.10)", borderRadius: 10, padding: 10 },
   commentHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   author: { color: "#E1F2FE", fontSize: 12, fontWeight: "700" },
-  deleteText: { color: "#FFB4AB", fontSize: 11, fontWeight: "600" },
-  commentText: { color: "#D6E0DA", fontSize: 13, lineHeight: 19, marginTop: 5 },
-  date: { color: "#AAB7B0", fontSize: 10, marginTop: 5 },
-  empty: { color: "#B4C0BA", fontSize: 12, paddingVertical: 5 },
-  error: { color: "#FFB4AB", fontSize: 12 },
-  input: { minHeight: 42, maxHeight: 100, borderWidth: 1, borderColor: "#46514F", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, color: "#E1F2FE", fontSize: 13, textAlignVertical: "top" },
+  deleteText: { color: "#DBFE84", fontSize: 11, fontWeight: "600" },
+  commentText: { color: "rgba(225,242,254,0.88)", fontSize: 13, lineHeight: 19, marginTop: 5 },
+  date: { color: "rgba(225,242,254,0.68)", fontSize: 10, marginTop: 5 },
+  empty: { color: "rgba(225,242,254,0.78)", fontSize: 12, paddingVertical: 5 },
+  error: { color: "#DBFE84", fontSize: 12 },
+  input: { minHeight: 42, maxHeight: 100, borderWidth: 1, borderColor: "rgba(225,242,254,0.22)", borderRadius: 10, paddingHorizontal: 11, paddingVertical: 9, color: "#E1F2FE", fontSize: 13, textAlignVertical: "top" },
   composerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  counter: { color: "#AAB7B0", fontSize: 10 },
+  counter: { color: "rgba(225,242,254,0.68)", fontSize: 10 },
   sendButton: { minHeight: 34, borderRadius: 17, backgroundColor: "#0A8754", alignItems: "center", justifyContent: "center", paddingHorizontal: 15 },
   sendText: { color: "#DBFE84", fontSize: 12, fontWeight: "700" },
   disabled: { opacity: 0.5 },
