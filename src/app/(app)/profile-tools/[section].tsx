@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, Pressable, View } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 import { useAuth } from "@/providers/auth-provider";
@@ -11,6 +12,7 @@ const pages: Record<string, { title: string; description: string }> = {
   activity: { title: "Reading activity", description: "A private overview of your reading and learning." },
 };
 export default function ProfileToolsScreen() {
+  const themedStyles = useThemedStyles(styles);
   const { section = "saved" } = useLocalSearchParams<{ section: string }>();
   const key = String(section).toLowerCase();
   const page = pages[key] ?? pages.saved;
@@ -19,28 +21,28 @@ export default function ProfileToolsScreen() {
   const [bio, setBio] = useState("");
   const [saved, setSaved] = useState(false);
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={themedStyles.screen} contentContainerStyle={themedStyles.content}>
       <Stack.Screen options={{ title: page.title }} />
       <AppHeader title="الملف الشخصي" />
-      <Pressable onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹  Profile</Text></Pressable>
-      <Text style={styles.heading}>{page.title}</Text>
-      <Text style={styles.description}>{page.description}</Text>
+      <Pressable onPress={() => router.back()} style={themedStyles.back}><Text style={themedStyles.backText}>‹  Profile</Text></Pressable>
+      <Text style={themedStyles.heading}>{page.title}</Text>
+      <Text style={themedStyles.description}>{page.description}</Text>
       {key === "edit" ? (
-        <View style={styles.card}>
-          <View style={styles.avatar}><Text style={styles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
-          <Text style={styles.label}>Display name</Text>
-          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="rgba(225,242,254,0.58)" style={styles.input} />
-          <Text style={styles.label}>About you</Text>
-          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor="rgba(225,242,254,0.58)" multiline style={[styles.input, styles.bio]} />
-          <Pressable onPress={() => setSaved(true)} style={styles.primary}><Text style={styles.primaryText}>{saved ? "Preview saved" : "Save profile preview"}</Text></Pressable>
-          <Text style={styles.note}>This screen is currently a UI preview; profile updates will be connected to your Supabase profile next.</Text>
+        <View style={themedStyles.card}>
+          <View style={themedStyles.avatar}><Text style={themedStyles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
+          <Text style={themedStyles.label}>Display name</Text>
+          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="rgba(225,242,254,0.58)" style={themedStyles.input} />
+          <Text style={themedStyles.label}>About you</Text>
+          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor="rgba(225,242,254,0.58)" multiline style={[themedStyles.input, themedStyles.bio]} />
+          <Pressable onPress={() => setSaved(true)} style={themedStyles.primary}><Text style={themedStyles.primaryText}>{saved ? "Preview saved" : "Save profile preview"}</Text></Pressable>
+          <Text style={themedStyles.note}>This screen is currently a UI preview; profile updates will be connected to your Supabase profile next.</Text>
         </View>
       ) : (
-        <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>{key === "activity" ? "◷" : key === "bookmarks" ? "۞" : "▤"}</Text>
-          <Text style={styles.emptyTitle}>{key === "activity" ? "Your learning journey" : key === "bookmarks" ? "Your references, in one place" : "Nothing saved yet"}</Text>
-          <Text style={styles.emptyText}>{key === "activity" ? "Your reading progress and activity summary will appear here." : key === "bookmarks" ? "Bookmark a verse, narration or learning resource to find it here." : "Save a useful post from the Feed and return to it whenever you need."}</Text>
-          <Pressable onPress={() => router.push(key === "saved" ? "/feed" : "/library")} style={styles.primary}><Text style={styles.primaryText}>{key === "saved" ? "Explore the feed" : "Open the library"}</Text></Pressable>
+        <View style={themedStyles.empty}>
+          <Text style={themedStyles.emptyIcon}>{key === "activity" ? "◷" : key === "bookmarks" ? "۞" : "▤"}</Text>
+          <Text style={themedStyles.emptyTitle}>{key === "activity" ? "Your learning journey" : key === "bookmarks" ? "Your references, in one place" : "Nothing saved yet"}</Text>
+          <Text style={themedStyles.emptyText}>{key === "activity" ? "Your reading progress and activity summary will appear here." : key === "bookmarks" ? "Bookmark a verse, narration or learning resource to find it here." : "Save a useful post from the Feed and return to it whenever you need."}</Text>
+          <Pressable onPress={() => router.push(key === "saved" ? "/feed" : "/library")} style={themedStyles.primary}><Text style={themedStyles.primaryText}>{key === "saved" ? "Explore the feed" : "Open the library"}</Text></Pressable>
         </View>
       )}
     </ScrollView>
