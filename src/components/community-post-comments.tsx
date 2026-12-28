@@ -21,7 +21,8 @@ function authorName(author: Comment["author"]) {
 }
 
 export function CommunityPostComments({ postId }: Props) {
-  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
+  const themedStyles = useThemedStyles(styles);
+  const { colors } = useAppTheme();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [expanded, setExpanded] = useState(false);
