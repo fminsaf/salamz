@@ -75,6 +75,7 @@ const themedColor = (property: string, value: unknown, colors: (typeof palettes)
   if (typeof value !== "string") return value;
   const color = value.toLowerCase();
   if (property === "color") {
+    if (primaryActionTextStyles.test(styleName)) return colors.onPrimary;
     if (color === "#e1f2fe") return colors.text;
     if (color === "#dbfe84") return colors.accentText;
     if (color === "#0a8754") return colors.accent;
