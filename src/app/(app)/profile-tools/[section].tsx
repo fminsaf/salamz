@@ -12,7 +12,8 @@ const pages: Record<string, { title: string; description: string }> = {
   activity: { title: "Reading activity", description: "A private overview of your reading and learning." },
 };
 export default function ProfileToolsScreen() {
-  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
+  const themedStyles = useThemedStyles(styles);
+  const { colors } = useAppTheme();
   const { section = "saved" } = useLocalSearchParams<{ section: string }>();
   const key = String(section).toLowerCase();
   const page = pages[key] ?? pages.saved;
