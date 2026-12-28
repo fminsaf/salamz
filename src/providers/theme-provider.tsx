@@ -69,7 +69,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-const primaryActionTextStyles = /^(?:primaryButtonText|primaryText|joinText|createButtonText|publishText|sendText|signOutText|actionText|communityTabTextActive)$/i;\n\nconst themedColor = (property: string, value: unknown, colors: (typeof palettes)[ResolvedTheme], styleName: string) => {
+const primaryActionTextStyles = /^(?:primaryButtonText|primaryText|joinText|createButtonText|publishText|sendText|signOutText|actionText|communityTabTextActive)$/i;
+
+const themedColor = (property: string, value: unknown, colors: (typeof palettes)[ResolvedTheme], styleName: string) => {
   if (typeof value !== "string") return value;
   const color = value.toLowerCase();
   if (property === "color") {
