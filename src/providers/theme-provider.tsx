@@ -98,12 +98,12 @@ const themedColor = (property: string, value: unknown, colors: (typeof palettes)
   return value;
 };
 
-export function useThemedStyles<T extends Record<string, Record<string, unknown>>>(baseStyles: T): T {
+export function useThemedStyles<T extends object>(baseStyles: T): T {
   const { colors } = useAppTheme();
   return useMemo(() => Object.fromEntries(
     Object.entries(baseStyles).map(([name, style]) => [
       name,
-      Object.fromEntries(Object.entries(style).map(([property, value]) => [
+      Object.fromEntries(Object.entries(style as Record<string, unknown>).map(([property, value]) => [
         property,
         themedColor(property, value, colors),
       ])),
