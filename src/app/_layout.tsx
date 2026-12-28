@@ -1,9 +1,12 @@
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
+import { ThemeProvider, useAppTheme } from "@/providers/theme-provider";
+import { StatusBar } from "expo-status-bar";
 
 function RootNavigator() {
   const { session, loading, recoveryMode } = useAuth();
+  const { resolvedTheme } = useAppTheme();
 
   if (loading) {
     return (
@@ -14,7 +17,9 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <>
+      <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Protected guard={!session || recoveryMode}>
         <Stack.Screen name="(auth)" />
@@ -22,14 +27,17 @@ function RootNavigator() {
       <Stack.Protected guard={!!session && !recoveryMode}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
-    </Stack>
+      </Stack>
+    </>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
