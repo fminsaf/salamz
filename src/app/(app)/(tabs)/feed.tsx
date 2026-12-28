@@ -53,6 +53,7 @@ function formatPostDate(value: string) {
 }
 
 export default function FeedScreen() {
+  const themedStyles = useThemedStyles(styles);
   const { session } = useAuth();
   const userId = session?.user.id;
   const [posts, setPosts] = useState<FeedPost[]>([]);
@@ -137,17 +138,17 @@ export default function FeedScreen() {
 
   return (
     <SectionList
-      style={styles.screen}
-      contentContainerStyle={styles.listContent}
+      style={themedStyles.screen}
+      contentContainerStyle={themedStyles.listContent}
       sections={sections}
       keyExtractor={(post) => post.id}
       refreshing={refreshing}
       onRefresh={() => void loadFeed(true)}
       stickySectionHeadersEnabled={false}
       renderSectionHeader={({ section }) => (
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{section.title}</Text>
-          <Text style={styles.sectionCount}>{section.data.length}</Text>
+        <View style={themedStyles.sectionHeader}>
+          <Text style={themedStyles.sectionTitle}>{section.title}</Text>
+          <Text style={themedStyles.sectionCount}>{section.data.length}</Text>
         </View>
       )}
       renderItem={({ item }) => {
@@ -156,9 +157,9 @@ export default function FeedScreen() {
         const communityName = firstRelation(item.community)?.name ?? "Community";
 
         return (
-          <View style={styles.postCard}>
-            <View style={styles.postMeta}>
-              <View style={styles.postMetaText}>
+          <View style={themedStyles.postCard}>
+            <View style={themedStyles.postMeta}>
+              <View style={themedStyles.postMetaText}>
                 <Pressable
                   accessibilityRole="link"
                   onPress={() =>
@@ -168,20 +169,20 @@ export default function FeedScreen() {
                     })
                   }
                   disabled={!firstRelation(item.author)?.id}
-                  style={styles.authorButton}
+                  style={themedStyles.authorButton}
                 >
-                  <Text style={styles.postAuthor}>{authorName}</Text>
+                  <Text style={themedStyles.postAuthor}>{authorName}</Text>
                 </Pressable>
-                <Text style={styles.postCommunity}>{communityName}</Text>
+                <Text style={themedStyles.postCommunity}>{communityName}</Text>
               </View>
-              <Text style={styles.postDate}>{formatPostDate(item.created_at)}</Text>
+              <Text style={themedStyles.postDate}>{formatPostDate(item.created_at)}</Text>
             </View>
-            <Text style={styles.postContent}>{item.content}</Text>
+            <Text style={themedStyles.postContent}>{item.content}</Text>
             {item.image_url ? (
               <Image
                 accessibilityLabel={`${getPostTypeLabel(item.post_type)} image`}
                 source={{ uri: item.image_url }}
-                style={styles.postImage}
+                style={themedStyles.postImage}
                 resizeMode="cover"
               />
             ) : null}
@@ -190,27 +191,27 @@ export default function FeedScreen() {
         );
       }}
       ListHeaderComponent={
-        <View style={styles.header}>
+        <View style={themedStyles.header}>
           <AppHeader title="الموجز" />
-          <Text style={styles.title}>Your feed</Text>
-          <Text style={styles.subtitle}>
+          <Text style={themedStyles.title}>Your feed</Text>
+          <Text style={themedStyles.subtitle}>
             Useful conversations and updates from the Muslim community.
           </Text>
           {errorMessage ? (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <Text accessibilityRole="alert" style={themedStyles.error}>
               {errorMessage}
             </Text>
           ) : null}
         </View>
       }
       ListEmptyComponent={
-        <View style={styles.emptyState}>
+        <View style={themedStyles.emptyState}>
           {loading ? (
             <ActivityIndicator color="#DBFE84" />
           ) : (
             <>
-              <Text style={styles.emptyTitle}>Your feed starts here</Text>
-              <Text style={styles.emptyMessage}>
+              <Text style={themedStyles.emptyTitle}>Your feed starts here</Text>
+              <Text style={themedStyles.emptyMessage}>
                 Join a community or share its first post to get the
                 neighbourhood conversation going.
               </Text>
@@ -218,7 +219,7 @@ export default function FeedScreen() {
           )}
         </View>
       }
-      SectionSeparatorComponent={() => <View style={styles.sectionSeparator} />}
+      SectionSeparatorComponent={() => <View style={themedStyles.sectionSeparator} />}
     />
   );
 }
