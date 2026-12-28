@@ -49,7 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    Appearance.setColorScheme(theme === "system" ? null : theme);
+    Appearance.setColorScheme(theme === "system" ? "unspecified" : theme);
   }, [theme]);
 
   const setTheme = useCallback((nextTheme: AppTheme) => {
