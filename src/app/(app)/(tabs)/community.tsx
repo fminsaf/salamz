@@ -8,6 +8,7 @@ import { base64ToArrayBuffer } from "@/utils/image-upload";
 import { CommunityPostComments } from "@/components/community-post-comments";
 import { CommunityPolls } from "@/components/community-polls";
 import { AppHeader } from "@/components/app-header";
+import { useThemedStyles } from "@/providers/theme-provider";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
