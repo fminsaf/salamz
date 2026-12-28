@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, Pressable, View } from "react-native";
-import { useThemedStyles } from "@/providers/theme-provider";
+import { useAppTheme, useThemedStyles } from "@/providers/theme-provider";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 
@@ -12,7 +12,7 @@ const content: Record<string, { title: string; description: string; placeholder:
   mahalla: { title: "Post to Mahalla", description: "Share an update with members of one of your communities.", placeholder: "Write a community update…", action: "Continue to Mahalla" },
 };
 export default function CreateActionScreen() {
-  const themedStyles = useThemedStyles(styles);
+  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
   const { type = "post" } = useLocalSearchParams<{ type: string }>();
   const key = String(type).toLowerCase();
   const item = content[key] ?? content.post;
@@ -35,9 +35,9 @@ export default function CreateActionScreen() {
       <Text style={themedStyles.heading}>{item.title}</Text>
       <Text style={themedStyles.description}>{item.description}</Text>
       <View style={themedStyles.card}>
-        {(key === "quran" || key === "hadith") ? <><Text style={themedStyles.label}>Reference</Text><TextInput value={reference} onChangeText={setReference} placeholder={key === "quran" ? "Surah and verse" : "Collection and hadith number"} placeholderTextColor="rgba(225,242,254,0.58)" style={themedStyles.input} /></> : null}
+        {(key === "quran" || key === "hadith") ? <><Text style={themedStyles.label}>Reference</Text><TextInput value={reference} onChangeText={setReference} placeholder={key === "quran" ? "Surah and verse" : "Collection and hadith number"} placeholderTextColor={colors.placeholder} style={themedStyles.input} /></> : null}
         <Text style={themedStyles.label}>Your message</Text>
-        <TextInput value={draft} onChangeText={setDraft} placeholder={item.placeholder} placeholderTextColor="rgba(225,242,254,0.58)" multiline maxLength={2000} textAlignVertical="top" style={[themedStyles.input, themedStyles.message]} />
+        <TextInput value={draft} onChangeText={setDraft} placeholder={item.placeholder} placeholderTextColor={colors.placeholder} multiline maxLength={2000} textAlignVertical="top" style={[themedStyles.input, themedStyles.message]} />
         <Text style={themedStyles.counter}>{draft.length}/2000</Text>
         <Pressable onPress={proceed} style={themedStyles.primary}><Text style={themedStyles.primaryText}>{item.action}</Text></Pressable>
       </View>
