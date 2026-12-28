@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, Pressable, View } from "react-native";
-import { useThemedStyles } from "@/providers/theme-provider";
+import { useAppTheme, useThemedStyles } from "@/providers/theme-provider";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 import { useAuth } from "@/providers/auth-provider";
@@ -12,7 +12,7 @@ const pages: Record<string, { title: string; description: string }> = {
   activity: { title: "Reading activity", description: "A private overview of your reading and learning." },
 };
 export default function ProfileToolsScreen() {
-  const themedStyles = useThemedStyles(styles);
+  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
   const { section = "saved" } = useLocalSearchParams<{ section: string }>();
   const key = String(section).toLowerCase();
   const page = pages[key] ?? pages.saved;
@@ -31,9 +31,9 @@ export default function ProfileToolsScreen() {
         <View style={themedStyles.card}>
           <View style={themedStyles.avatar}><Text style={themedStyles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
           <Text style={themedStyles.label}>Display name</Text>
-          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor="rgba(225,242,254,0.58)" style={themedStyles.input} />
+          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor={colors.placeholder} style={themedStyles.input} />
           <Text style={themedStyles.label}>About you</Text>
-          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor="rgba(225,242,254,0.58)" multiline style={[themedStyles.input, themedStyles.bio]} />
+          <TextInput value={bio} onChangeText={setBio} placeholder="A short introduction" placeholderTextColor={colors.placeholder} multiline style={[themedStyles.input, themedStyles.bio]} />
           <Pressable onPress={() => setSaved(true)} style={themedStyles.primary}><Text style={themedStyles.primaryText}>{saved ? "Preview saved" : "Save profile preview"}</Text></Pressable>
           <Text style={themedStyles.note}>This screen is currently a UI preview; profile updates will be connected to your Supabase profile next.</Text>
         </View>
