@@ -2,14 +2,14 @@ import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { useThemedStyles } from "@/providers/theme-provider";
+import { useAppTheme, useThemedStyles } from "@/providers/theme-provider";
 
 type PollOption = { id: string; label: string; community_poll_votes: { id: string; user_id: string }[] };
 type Poll = { id: string; question: string; expires_at: string; created_at: string; options: PollOption[] };
 const DURATIONS = [{ label: "1 day", days: 1 }, { label: "3 days", days: 3 }, { label: "7 days", days: 7 }, { label: "14 days", days: 14 }];
 
 export function CommunityPolls({ communityId }: { communityId: string }) {
-  const themedStyles = useThemedStyles(styles);
+  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [polls, setPolls] = useState<Poll[]>([]);
@@ -109,10 +109,10 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
       {message ? <Text accessibilityRole="alert" style={themedStyles.message}>{message}</Text> : null}
       {expanded ? (
         <View style={themedStyles.form}>
-          <TextInput value={question} onChangeText={setQuestion} placeholder="Ask your community…" maxLength={240} style={themedStyles.input} />
+          <TextInput value={question} onChangeText={setQuestion} placeholder="Ask your community…" placeholderTextColor={colors.placeholder} maxLength={240} style={themedStyles.input} />
           {options.map((value, index) => (
             <View key={index} style={themedStyles.optionRow}>
-              <TextInput value={value} onChangeText={(text) => setOptions((current) => current.map((item, i) => i === index ? text : item))} placeholder={`Option ${index + 1}`} maxLength={100} style={[themedStyles.input, themedStyles.optionInput]} />
+              <TextInput value={value} onChangeText={(text) => setOptions((current) => current.map((item, i) => i === index ? text : item))} placeholder={`Option ${index + 1}`} placeholderTextColor={colors.placeholder} maxLength={100} style={[themedStyles.input, themedStyles.optionInput]} />
               {options.length > 2 ? <Pressable accessibilityRole="button" onPress={() => setOptions((current) => current.filter((_, i) => i !== index))}><Text style={themedStyles.remove}>Remove</Text></Pressable> : null}
             </View>
           ))}
