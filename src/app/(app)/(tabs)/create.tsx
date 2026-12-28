@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 
@@ -11,12 +12,13 @@ const options = [
 ];
 
 export default function CreateScreen() {
+  const themedStyles = useThemedStyles(styles);
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={themedStyles.screen} contentContainerStyle={themedStyles.content}>
       <AppHeader title="إنشاء" />
-      <Text style={styles.heading}>Create something beneficial</Text>
-      <Text style={styles.subheading}>Share knowledge and keep the conversation useful, respectful and rooted in reliable sources.</Text>
-      {options.map((option) => <Pressable key={option.title} style={styles.option} onPress={() => router.push(option.route as never)}><View style={styles.iconWrap}><Text style={styles.icon}>{option.icon}</Text></View><View style={styles.optionBody}><Text style={styles.optionTitle}>{option.title}</Text><Text style={styles.detail}>{option.detail}</Text></View><Text style={styles.arrow}>›</Text></Pressable>)}
+      <Text style={themedStyles.heading}>Create something beneficial</Text>
+      <Text style={themedStyles.subheading}>Share knowledge and keep the conversation useful, respectful and rooted in reliable sources.</Text>
+      {options.map((option) => <Pressable key={option.title} style={themedStyles.option} onPress={() => router.push(option.route as never)}><View style={themedStyles.iconWrap}><Text style={themedStyles.icon}>{option.icon}</Text></View><View style={themedStyles.optionBody}><Text style={themedStyles.optionTitle}>{option.title}</Text><Text style={themedStyles.detail}>{option.detail}</Text></View><Text style={themedStyles.arrow}>›</Text></Pressable>)}
     </ScrollView>
   );
 }
