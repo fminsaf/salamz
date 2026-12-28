@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 
@@ -10,15 +11,16 @@ const actions = [
 ];
 
 export default function HomeScreen() {
+  const themedStyles = useThemedStyles(styles);
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={themedStyles.screen} contentContainerStyle={themedStyles.content} showsVerticalScrollIndicator={false}>
       <AppHeader title="سلامز" home />
-      <View style={styles.greeting}><Text style={styles.eyebrow}>ASSALAMU ALAIKUM</Text><Text style={styles.heading}>A companion for your Deen.</Text><Text style={styles.subheading}>Your worship, learning and community — together in one place.</Text></View>
-      <View style={styles.prayerCard}><Text style={styles.cardEyebrow}>TODAY’S WORSHIP</Text><Text style={styles.prayerTitle}>Make space for what matters.</Text><Text style={styles.prayerCopy}>Prayer times and local schedules will appear here once your location is set.</Text><Pressable style={styles.lightButton} onPress={() => router.push("/library")}><Text style={styles.lightButtonText}>Explore Islamic library</Text></Pressable></View>
-      <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Daily essentials</Text><Text style={styles.sectionNote}>A few useful steps for today</Text></View>
-      <View style={styles.actionGrid}>{actions.map((item) => <View key={item.title} style={styles.actionCard}><Text style={styles.actionIcon}>{item.icon}</Text><Text style={styles.actionTitle}>{item.title}</Text><Text style={styles.actionDetail}>{item.detail}</Text></View>)}</View>
-      <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Stay connected</Text></View>
-      <Pressable style={styles.communityCard} onPress={() => router.push("/mahalla")}><View><Text style={styles.communityTitle}>Your Mahalla</Text><Text style={styles.communityCopy}>Learn, share and support your local Muslim community.</Text></View><Text style={styles.arrow}>→</Text></Pressable>
+      <View style={themedStyles.greeting}><Text style={themedStyles.eyebrow}>ASSALAMU ALAIKUM</Text><Text style={themedStyles.heading}>A companion for your Deen.</Text><Text style={themedStyles.subheading}>Your worship, learning and community — together in one place.</Text></View>
+      <View style={themedStyles.prayerCard}><Text style={themedStyles.cardEyebrow}>TODAY’S WORSHIP</Text><Text style={themedStyles.prayerTitle}>Make space for what matters.</Text><Text style={themedStyles.prayerCopy}>Prayer times and local schedules will appear here once your location is set.</Text><Pressable style={themedStyles.lightButton} onPress={() => router.push("/library")}><Text style={themedStyles.lightButtonText}>Explore Islamic library</Text></Pressable></View>
+      <View style={themedStyles.sectionHeading}><Text style={themedStyles.sectionTitle}>Daily essentials</Text><Text style={themedStyles.sectionNote}>A few useful steps for today</Text></View>
+      <View style={themedStyles.actionGrid}>{actions.map((item) => <View key={item.title} style={themedStyles.actionCard}><Text style={themedStyles.actionIcon}>{item.icon}</Text><Text style={themedStyles.actionTitle}>{item.title}</Text><Text style={themedStyles.actionDetail}>{item.detail}</Text></View>)}</View>
+      <View style={themedStyles.sectionHeading}><Text style={themedStyles.sectionTitle}>Stay connected</Text></View>
+      <Pressable style={themedStyles.communityCard} onPress={() => router.push("/mahalla")}><View><Text style={themedStyles.communityTitle}>Your Mahalla</Text><Text style={themedStyles.communityCopy}>Learn, share and support your local Muslim community.</Text></View><Text style={themedStyles.arrow}>→</Text></Pressable>
     </ScrollView>
   );
 }
