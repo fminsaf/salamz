@@ -8,7 +8,7 @@ import { base64ToArrayBuffer } from "@/utils/image-upload";
 import { CommunityPostComments } from "@/components/community-post-comments";
 import { CommunityPolls } from "@/components/community-polls";
 import { AppHeader } from "@/components/app-header";
-import { useThemedStyles } from "@/providers/theme-provider";
+import { useAppTheme, useThemedStyles } from "@/providers/theme-provider";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -82,7 +82,7 @@ async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]>
 }
 
 export default function CommunityScreen() {
-  const themedStyles = useThemedStyles(styles);
+  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [communities, setCommunities] = useState<Community[]>([]);
@@ -535,7 +535,7 @@ export default function CommunityScreen() {
               value={draft}
               onChangeText={setDraft}
               placeholder="Write something helpful…"
-              placeholderTextColor="rgba(225,242,254,0.68)"
+              placeholderTextColor={colors.placeholder}
               multiline
               maxLength={2000}
               textAlignVertical="top"
@@ -633,7 +633,7 @@ export default function CommunityScreen() {
             value={communityName}
             onChangeText={setCommunityName}
             placeholder="Community name"
-            placeholderTextColor="rgba(225,242,254,0.68)"
+            placeholderTextColor={colors.placeholder}
             maxLength={60}
             style={themedStyles.formInput}
           />
@@ -641,7 +641,7 @@ export default function CommunityScreen() {
             value={communityDescription}
             onChangeText={setCommunityDescription}
             placeholder="What is this community about?"
-            placeholderTextColor="rgba(225,242,254,0.68)"
+            placeholderTextColor={colors.placeholder}
             maxLength={240}
             multiline
             style={[themedStyles.formInput, themedStyles.descriptionInput]}
@@ -650,7 +650,7 @@ export default function CommunityScreen() {
             value={communityLocation}
             onChangeText={setCommunityLocation}
             placeholder="Neighbourhood or city (optional)"
-            placeholderTextColor="rgba(225,242,254,0.68)"
+            placeholderTextColor={colors.placeholder}
             maxLength={80}
             style={themedStyles.formInput}
           />
@@ -668,7 +668,7 @@ export default function CommunityScreen() {
         value={search}
         onChangeText={setSearch}
         placeholder="Search by name, place or topic"
-        placeholderTextColor="rgba(225,242,254,0.68)"
+        placeholderTextColor={colors.placeholder}
         style={themedStyles.searchInput}
         accessibilityLabel="Search communities"
       />
