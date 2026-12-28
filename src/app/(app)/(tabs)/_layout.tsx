@@ -8,7 +8,7 @@ export default function TabLayout() {
     <NativeTabs
       backgroundColor={colors.tabBar}
       tintColor={colors.accent}
-      labelStyle={{ fontSize: 10, fontWeight: "700" }}
+      iconColor={colors.tabInactive}\n      labelStyle={{ fontSize: 10, fontWeight: "700", color: colors.tabInactive }}
     >
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
