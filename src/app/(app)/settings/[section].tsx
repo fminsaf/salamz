@@ -33,8 +33,8 @@ export default function SettingsDetailScreen() {
   const toggle = (name: string) => setToggles((current) => ({ ...current, [name]: !current[name] }));
   const renderChoice = (label: string, selected: boolean, onPress: () => void) => (
     <Pressable key={label} onPress={onPress} style={[themedStyles.choice, { borderBottomColor: colors.divider }, selected && { backgroundColor: colors.surface, borderColor: colors.primary }]}>
-      <Text style={[themedStyles.choiceText, { color: colors.text }, selected && { color: colors.primary, fontWeight: "700" }]}>{label}</Text>
-      <Text style={[themedStyles.choiceMark, { color: selected ? colors.primary : colors.subtle }]}>{selected ? "✓" : "○"}</Text>
+      <Text style={[themedStyles.choiceText, { color: colors.text }, selected && { color: colors.accent, fontWeight: "700" }]}>{label}</Text>
+      <Text style={[themedStyles.choiceMark, { color: selected ? colors.accent : colors.subtle }]}>{selected ? "✓" : "○"}</Text>
     </Pressable>
   );
   const renderSwitch = (label: string, detail: string, name: string) => (
