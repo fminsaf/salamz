@@ -81,6 +81,7 @@ async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]>
 }
 
 export default function CommunityScreen() {
+  const themedStyles = useThemedStyles(styles);
   const { session } = useAuth();
   const userId = session?.user.id;
   const [communities, setCommunities] = useState<Community[]>([]);
@@ -401,14 +402,14 @@ export default function CommunityScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
+      style={themedStyles.screen}
+      contentContainerStyle={themedStyles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.header}>
+      <View style={themedStyles.header}>
         <AppHeader title="محلة" />
-        <Text style={styles.title}>Mahalla</Text>
-        <Text style={styles.subtitle}>
+        <Text style={themedStyles.title}>Mahalla</Text>
+        <Text style={themedStyles.subtitle}>
           Join the communities that matter to you, and move between them whenever you like.
         </Text>
       </View>
@@ -416,24 +417,24 @@ export default function CommunityScreen() {
       {feedback ? (
         <Text
           accessibilityRole="alert"
-          style={[styles.feedback, feedback.tone === "error" ? styles.error : styles.success]}
+          style={[themedStyles.feedback, feedback.tone === "error" ? themedStyles.error : themedStyles.success]}
         >
           {feedback.message}
         </Text>
       ) : null}
 
-      <View style={styles.sectionHeader}>
+      <View style={themedStyles.sectionHeader}>
         <View>
-          <Text style={styles.sectionTitle}>Your Mahalla</Text>
-          <Text style={styles.sectionHint}>Tap one to switch its feed.</Text>
+          <Text style={themedStyles.sectionTitle}>Your Mahalla</Text>
+          <Text style={themedStyles.sectionHint}>Tap one to switch its feed.</Text>
         </View>
-        <Text style={styles.count}>{memberships.length}</Text>
+        <Text style={themedStyles.count}>{memberships.length}</Text>
       </View>
 
       {loading ? (
-        <ActivityIndicator color="#0A8754" style={styles.loader} />
+        <ActivityIndicator color="#0A8754" style={themedStyles.loader} />
       ) : memberships.length > 0 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.switcher}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={themedStyles.switcher}>
           {communities
             .filter((community) => joinedIds.has(community.id))
             .map((community) => (
@@ -441,8 +442,8 @@ export default function CommunityScreen() {
                 key={community.id}
                 onPress={() => setActiveCommunityId(community.id)}
                 style={[
-                  styles.communityTab,
-                  activeCommunityId === community.id && styles.communityTabActive,
+                  themedStyles.communityTab,
+                  activeCommunityId === community.id && themedStyles.communityTabActive,
                 ]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: activeCommunityId === community.id }}
@@ -450,8 +451,8 @@ export default function CommunityScreen() {
                 <Text
                   numberOfLines={1}
                   style={[
-                    styles.communityTabText,
-                    activeCommunityId === community.id && styles.communityTabTextActive,
+                    themedStyles.communityTabText,
+                    activeCommunityId === community.id && themedStyles.communityTabTextActive,
                   ]}
                 >
                   {community.name}
@@ -460,69 +461,69 @@ export default function CommunityScreen() {
             ))}
         </ScrollView>
       ) : (
-        <View style={styles.emptyJoined}>
-          <Text style={styles.emptyTitle}>You haven’t joined a community yet</Text>
-          <Text style={styles.emptyMessage}>
+        <View style={themedStyles.emptyJoined}>
+          <Text style={themedStyles.emptyTitle}>You haven’t joined a community yet</Text>
+          <Text style={themedStyles.emptyMessage}>
             Find a community below or create one for your neighbourhood.
           </Text>
         </View>
       )}
 
       {activeCommunity ? (
-        <View style={styles.activeCard}>
-          <View style={styles.activeHeading}>
-            <View style={styles.activeCopy}>
-              <Text style={styles.category}>{activeCommunity.category}</Text>
-              <Text style={styles.activeTitle}>{activeCommunity.name}</Text>
+        <View style={themedStyles.activeCard}>
+          <View style={themedStyles.activeHeading}>
+            <View style={themedStyles.activeCopy}>
+              <Text style={themedStyles.category}>{activeCommunity.category}</Text>
+              <Text style={themedStyles.activeTitle}>{activeCommunity.name}</Text>
               {activeCommunity.location ? (
-                <Text style={styles.location}>{activeCommunity.location}</Text>
+                <Text style={themedStyles.location}>{activeCommunity.location}</Text>
               ) : null}
             </View>
             {memberships.find((item) => item.community_id === activeCommunity.id)?.role !== "owner" ? (
               <Pressable
                 onPress={() => void leaveCommunity(activeCommunity)}
                 disabled={busyCommunityId === activeCommunity.id}
-                style={styles.leaveButton}
+                style={themedStyles.leaveButton}
               >
-                <Text style={styles.leaveText}>
+                <Text style={themedStyles.leaveText}>
                   {busyCommunityId === activeCommunity.id ? "…" : "Leave"}
                 </Text>
               </Pressable>
             ) : null}
           </View>
           {activeCommunity.description ? (
-            <Text style={styles.description}>{activeCommunity.description}</Text>
+            <Text style={themedStyles.description}>{activeCommunity.description}</Text>
           ) : null}
 
           <CommunityPolls communityId={activeCommunity.id} />
 
-          <View style={styles.composer}>
-            <Text style={styles.composerTitle}>Share with this community</Text>
-            <Text style={styles.postTypeLabel}>Post type</Text>
-            <View style={styles.postTypeSelectorWrap}>
+          <View style={themedStyles.composer}>
+            <Text style={themedStyles.composerTitle}>Share with this community</Text>
+            <Text style={themedStyles.postTypeLabel}>Post type</Text>
+            <View style={themedStyles.postTypeSelectorWrap}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: showPostTypeMenu }}
                 onPress={() => setShowPostTypeMenu((value) => !value)}
-                style={styles.postTypeSelector}
+                style={themedStyles.postTypeSelector}
               >
-                <Text style={styles.postTypeSelectorText}>{POST_TYPES.find((type) => type.value === postType)?.label ?? "Regular post"}</Text>
-                <Text style={styles.postTypeSelectorChevron}>{showPostTypeMenu ? "⌃" : "⌄"}</Text>
+                <Text style={themedStyles.postTypeSelectorText}>{POST_TYPES.find((type) => type.value === postType)?.label ?? "Regular post"}</Text>
+                <Text style={themedStyles.postTypeSelectorChevron}>{showPostTypeMenu ? "⌃" : "⌄"}</Text>
               </Pressable>
               {showPostTypeMenu ? (
                 <>
-                  <Pressable style={styles.menuDismiss} onPress={() => setShowPostTypeMenu(false)} />
-                  <View style={styles.postTypePopup}>
+                  <Pressable style={themedStyles.menuDismiss} onPress={() => setShowPostTypeMenu(false)} />
+                  <View style={themedStyles.postTypePopup}>
                     {POST_TYPES.map((type) => (
                       <Pressable
                         key={type.value}
                         accessibilityRole="button"
                         accessibilityState={{ selected: postType === type.value }}
                         onPress={() => { setPostType(type.value); setShowPostTypeMenu(false); }}
-                        style={[styles.postTypePopupItem, postType === type.value && styles.postTypePopupItemSelected]}
+                        style={[themedStyles.postTypePopupItem, postType === type.value && themedStyles.postTypePopupItemSelected]}
                       >
-                        <Text style={[styles.postTypePopupText, postType === type.value && styles.postTypePopupTextSelected]}>{type.label}</Text>
-                        {postType === type.value ? <Text style={styles.postTypeCheck}>✓</Text> : null}
+                        <Text style={[themedStyles.postTypePopupText, postType === type.value && themedStyles.postTypePopupTextSelected]}>{type.label}</Text>
+                        {postType === type.value ? <Text style={themedStyles.postTypeCheck}>✓</Text> : null}
                       </Pressable>
                     ))}
                   </View>
@@ -537,68 +538,68 @@ export default function CommunityScreen() {
               multiline
               maxLength={2000}
               textAlignVertical="top"
-              style={styles.postInput}
+              style={themedStyles.postInput}
               accessibilityLabel="Write a community post"
             />
             {pendingImage ? (
-              <View style={styles.pendingImageWrap}>
-                <Image source={{ uri: `data:${pendingImage.mimeType};base64,${pendingImage.base64}` }} style={styles.pendingImage} />
+              <View style={themedStyles.pendingImageWrap}>
+                <Image source={{ uri: `data:${pendingImage.mimeType};base64,${pendingImage.base64}` }} style={themedStyles.pendingImage} />
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Remove attached image"
                   onPress={() => setPendingImage(null)}
-                  style={styles.removeImageButton}
+                  style={themedStyles.removeImageButton}
                 >
-                  <Text style={styles.removeImageText}>Remove image</Text>
+                  <Text style={themedStyles.removeImageText}>Remove image</Text>
                 </Pressable>
               </View>
             ) : null}
-            <View style={styles.composerFooter}>
-              <View style={styles.composerActions}>
+            <View style={themedStyles.composerFooter}>
+              <View style={themedStyles.composerActions}>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void choosePostImage()}
                   disabled={posting}
-                  style={styles.attachImageButton}
+                  style={themedStyles.attachImageButton}
                 >
-                  <Text style={styles.attachImageText}>
+                  <Text style={themedStyles.attachImageText}>
                     {pendingImage ? "Change image" : "Add image"}
                   </Text>
                 </Pressable>
-                <Text style={styles.characterCount}>{draft.length}/2000</Text>
+                <Text style={themedStyles.characterCount}>{draft.length}/2000</Text>
               </View>
               <Pressable
                 onPress={() => void publishPost()}
                 disabled={!draft.trim() || posting}
-                style={[styles.primaryButton, (!draft.trim() || posting) && styles.buttonDisabled]}
+                style={[themedStyles.primaryButton, (!draft.trim() || posting) && themedStyles.buttonDisabled]}
               >
-                {posting ? <ActivityIndicator color="#DBFE84" /> : <Text style={styles.primaryButtonText}>Post</Text>}
+                {posting ? <ActivityIndicator color="#DBFE84" /> : <Text style={themedStyles.primaryButtonText}>Post</Text>}
               </Pressable>
             </View>
           </View>
 
-          <View style={styles.feedHeader}>
-            <Text style={styles.sectionTitle}>Community feed</Text>
-            <Text style={styles.sectionHint}>Latest posts from members</Text>
+          <View style={themedStyles.feedHeader}>
+            <Text style={themedStyles.sectionTitle}>Community feed</Text>
+            <Text style={themedStyles.sectionHint}>Latest posts from members</Text>
           </View>
           {postsLoading ? (
-            <ActivityIndicator color="#0A8754" style={styles.loader} />
+            <ActivityIndicator color="#0A8754" style={themedStyles.loader} />
           ) : posts.length ? (
             posts.map((post) => (
-              <View key={post.id} style={styles.postCard}>
-                <Text style={styles.postAuthor}>
+              <View key={post.id} style={themedStyles.postCard}>
+                <Text style={themedStyles.postAuthor}>
                   {(Array.isArray(post.author) ? post.author[0] : post.author)?.display_name?.trim() || "Community member"}
                 </Text>
-                <Text style={styles.postDate}>{new Date(post.created_at).toLocaleDateString()}</Text>
-                <Text style={styles.postTypeBadge}>
+                <Text style={themedStyles.postDate}>{new Date(post.created_at).toLocaleDateString()}</Text>
+                <Text style={themedStyles.postTypeBadge}>
                   {POST_TYPES.find((type) => type.value === post.post_type)?.label ?? "Regular post"}
                 </Text>
-                <Text style={styles.postContent}>{post.content}</Text>
+                <Text style={themedStyles.postContent}>{post.content}</Text>
                 {post.image_url ? (
                   <Image
                     accessibilityLabel="Post attachment"
                     source={{ uri: post.image_url }}
-                    style={styles.postImage}
+                    style={themedStyles.postImage}
                     resizeMode="cover"
                   />
                 ) : null}
@@ -606,34 +607,34 @@ export default function CommunityScreen() {
               </View>
             ))
           ) : (
-            <View style={styles.emptyFeed}>
-              <Text style={styles.emptyTitle}>A fresh start</Text>
-              <Text style={styles.emptyMessage}>There are no posts here yet. Start a helpful conversation.</Text>
+            <View style={themedStyles.emptyFeed}>
+              <Text style={themedStyles.emptyTitle}>A fresh start</Text>
+              <Text style={themedStyles.emptyMessage}>There are no posts here yet. Start a helpful conversation.</Text>
             </View>
           )}
         </View>
       ) : null}
 
-      <View style={styles.discoverHeader}>
-        <View style={styles.discoverCopy}>
-          <Text style={styles.sectionTitle}>Discover communities</Text>
-          <Text style={styles.sectionHint}>Find a place to connect.</Text>
+      <View style={themedStyles.discoverHeader}>
+        <View style={themedStyles.discoverCopy}>
+          <Text style={themedStyles.sectionTitle}>Discover communities</Text>
+          <Text style={themedStyles.sectionHint}>Find a place to connect.</Text>
         </View>
-        <Pressable onPress={() => setShowCreateForm((value) => !value)} style={styles.createToggle}>
-          <Text style={styles.createToggleText}>{showCreateForm ? "Cancel" : "+ Create"}</Text>
+        <Pressable onPress={() => setShowCreateForm((value) => !value)} style={themedStyles.createToggle}>
+          <Text style={themedStyles.createToggleText}>{showCreateForm ? "Cancel" : "+ Create"}</Text>
         </Pressable>
       </View>
 
       {showCreateForm ? (
-        <View style={styles.formCard}>
-          <Text style={styles.formTitle}>Create a community</Text>
+        <View style={themedStyles.formCard}>
+          <Text style={themedStyles.formTitle}>Create a community</Text>
           <TextInput
             value={communityName}
             onChangeText={setCommunityName}
             placeholder="Community name"
             placeholderTextColor="rgba(225,242,254,0.68)"
             maxLength={60}
-            style={styles.formInput}
+            style={themedStyles.formInput}
           />
           <TextInput
             value={communityDescription}
@@ -642,7 +643,7 @@ export default function CommunityScreen() {
             placeholderTextColor="rgba(225,242,254,0.68)"
             maxLength={240}
             multiline
-            style={[styles.formInput, styles.descriptionInput]}
+            style={[themedStyles.formInput, themedStyles.descriptionInput]}
           />
           <TextInput
             value={communityLocation}
@@ -650,14 +651,14 @@ export default function CommunityScreen() {
             placeholder="Neighbourhood or city (optional)"
             placeholderTextColor="rgba(225,242,254,0.68)"
             maxLength={80}
-            style={styles.formInput}
+            style={themedStyles.formInput}
           />
           <Pressable
             onPress={() => void createCommunity()}
             disabled={creating}
-            style={[styles.primaryButton, styles.createButton, creating && styles.buttonDisabled]}
+            style={[themedStyles.primaryButton, themedStyles.createButton, creating && themedStyles.buttonDisabled]}
           >
-            {creating ? <ActivityIndicator color="#DBFE84" /> : <Text style={styles.primaryButtonText}>Create community</Text>}
+            {creating ? <ActivityIndicator color="#DBFE84" /> : <Text style={themedStyles.primaryButtonText}>Create community</Text>}
           </Pressable>
         </View>
       ) : null}
@@ -667,36 +668,36 @@ export default function CommunityScreen() {
         onChangeText={setSearch}
         placeholder="Search by name, place or topic"
         placeholderTextColor="rgba(225,242,254,0.68)"
-        style={styles.searchInput}
+        style={themedStyles.searchInput}
         accessibilityLabel="Search communities"
       />
 
       {loading ? null : filteredCommunities.length ? (
         filteredCommunities.map((community) => (
-          <View key={community.id} style={styles.discoverCard}>
-            <View style={styles.discoverDetails}>
-              <Text style={styles.category}>{community.category}</Text>
-              <Text style={styles.discoverTitle}>{community.name}</Text>
-              {community.location ? <Text style={styles.location}>{community.location}</Text> : null}
-              {community.description ? <Text style={styles.description}>{community.description}</Text> : null}
+          <View key={community.id} style={themedStyles.discoverCard}>
+            <View style={themedStyles.discoverDetails}>
+              <Text style={themedStyles.category}>{community.category}</Text>
+              <Text style={themedStyles.discoverTitle}>{community.name}</Text>
+              {community.location ? <Text style={themedStyles.location}>{community.location}</Text> : null}
+              {community.description ? <Text style={themedStyles.description}>{community.description}</Text> : null}
             </View>
             <Pressable
               onPress={() => void joinCommunity(community)}
               disabled={busyCommunityId === community.id}
-              style={styles.joinButton}
+              style={themedStyles.joinButton}
             >
               {busyCommunityId === community.id ? (
                 <ActivityIndicator color="#DBFE84" />
               ) : (
-                <Text style={styles.joinText}>Join</Text>
+                <Text style={themedStyles.joinText}>Join</Text>
               )}
             </Pressable>
           </View>
         ))
       ) : (
-        <View style={styles.emptyFeed}>
-          <Text style={styles.emptyTitle}>{search.trim() ? "No matches found" : "No communities to discover yet"}</Text>
-          <Text style={styles.emptyMessage}>
+        <View style={themedStyles.emptyFeed}>
+          <Text style={themedStyles.emptyTitle}>{search.trim() ? "No matches found" : "No communities to discover yet"}</Text>
+          <Text style={themedStyles.emptyMessage}>
             {search.trim()
               ? "Try another name, place or topic."
               : "Create the first community and invite others to join."}
