@@ -12,7 +12,8 @@ const content: Record<string, { title: string; description: string; placeholder:
   mahalla: { title: "Post to Mahalla", description: "Share an update with members of one of your communities.", placeholder: "Write a community update…", action: "Continue to Mahalla" },
 };
 export default function CreateActionScreen() {
-  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
+  const themedStyles = useThemedStyles(styles);
+  const { colors } = useAppTheme();
   const { type = "post" } = useLocalSearchParams<{ type: string }>();
   const key = String(type).toLowerCase();
   const item = content[key] ?? content.post;
