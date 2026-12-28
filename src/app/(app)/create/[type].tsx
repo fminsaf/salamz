@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, Pressable, View } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
 
@@ -11,6 +12,7 @@ const content: Record<string, { title: string; description: string; placeholder:
   mahalla: { title: "Post to Mahalla", description: "Share an update with members of one of your communities.", placeholder: "Write a community update…", action: "Continue to Mahalla" },
 };
 export default function CreateActionScreen() {
+  const themedStyles = useThemedStyles(styles);
   const { type = "post" } = useLocalSearchParams<{ type: string }>();
   const key = String(type).toLowerCase();
   const item = content[key] ?? content.post;
@@ -26,20 +28,20 @@ export default function CreateActionScreen() {
     setShowPreview(true);
   };
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView style={themedStyles.screen} contentContainerStyle={themedStyles.content} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: item.title }} />
       <AppHeader title="إنشاء" />
-      <Pressable onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹  Create</Text></Pressable>
-      <Text style={styles.heading}>{item.title}</Text>
-      <Text style={styles.description}>{item.description}</Text>
-      <View style={styles.card}>
-        {(key === "quran" || key === "hadith") ? <><Text style={styles.label}>Reference</Text><TextInput value={reference} onChangeText={setReference} placeholder={key === "quran" ? "Surah and verse" : "Collection and hadith number"} placeholderTextColor="rgba(225,242,254,0.58)" style={styles.input} /></> : null}
-        <Text style={styles.label}>Your message</Text>
-        <TextInput value={draft} onChangeText={setDraft} placeholder={item.placeholder} placeholderTextColor="rgba(225,242,254,0.58)" multiline maxLength={2000} textAlignVertical="top" style={[styles.input, styles.message]} />
-        <Text style={styles.counter}>{draft.length}/2000</Text>
-        <Pressable onPress={proceed} style={styles.primary}><Text style={styles.primaryText}>{item.action}</Text></Pressable>
+      <Pressable onPress={() => router.back()} style={themedStyles.back}><Text style={themedStyles.backText}>‹  Create</Text></Pressable>
+      <Text style={themedStyles.heading}>{item.title}</Text>
+      <Text style={themedStyles.description}>{item.description}</Text>
+      <View style={themedStyles.card}>
+        {(key === "quran" || key === "hadith") ? <><Text style={themedStyles.label}>Reference</Text><TextInput value={reference} onChangeText={setReference} placeholder={key === "quran" ? "Surah and verse" : "Collection and hadith number"} placeholderTextColor="rgba(225,242,254,0.58)" style={themedStyles.input} /></> : null}
+        <Text style={themedStyles.label}>Your message</Text>
+        <TextInput value={draft} onChangeText={setDraft} placeholder={item.placeholder} placeholderTextColor="rgba(225,242,254,0.58)" multiline maxLength={2000} textAlignVertical="top" style={[themedStyles.input, themedStyles.message]} />
+        <Text style={themedStyles.counter}>{draft.length}/2000</Text>
+        <Pressable onPress={proceed} style={themedStyles.primary}><Text style={themedStyles.primaryText}>{item.action}</Text></Pressable>
       </View>
-      {showPreview ? <View style={styles.preview}><Text style={styles.previewEyebrow}>DRAFT PREVIEW</Text><Text style={styles.previewTitle}>{item.title}</Text>{reference ? <Text style={styles.reference}>{reference}</Text> : null}<Text style={styles.previewText}>{draft || "Add your reflection or note when you are ready."}</Text><Text style={styles.note}>This is a draft preview. Publishing and canonical Quran/Hadith source selection will be connected in a later feature pass.</Text><Pressable onPress={() => router.replace(destination as never)} style={styles.secondary}><Text style={styles.secondaryText}>Go to {destination === "/feed" ? "Feed" : destination === "/library" ? "Library" : "Mahalla"}</Text></Pressable></View> : null}
+      {showPreview ? <View style={themedStyles.preview}><Text style={themedStyles.previewEyebrow}>DRAFT PREVIEW</Text><Text style={themedStyles.previewTitle}>{item.title}</Text>{reference ? <Text style={themedStyles.reference}>{reference}</Text> : null}<Text style={themedStyles.previewText}>{draft || "Add your reflection or note when you are ready."}</Text><Text style={themedStyles.note}>This is a draft preview. Publishing and canonical Quran/Hadith source selection will be connected in a later feature pass.</Text><Pressable onPress={() => router.replace(destination as never)} style={themedStyles.secondary}><Text style={themedStyles.secondaryText}>Go to {destination === "/feed" ? "Feed" : destination === "/library" ? "Library" : "Mahalla"}</Text></Pressable></View> : null}
     </ScrollView>
   );
 }
