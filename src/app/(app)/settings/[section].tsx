@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Switch, Text, Pressable, View } from "react-native";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
-import { useAppTheme, type AppTheme } from "@/providers/theme-provider";
+import { useAppTheme, useThemedStyles, type AppTheme } from "@/providers/theme-provider";
 
 const copy: Record<string, { title: string; description: string }> = {
   appearance: { title: "Appearance", description: "Choose how Salamz looks on your device." },
@@ -21,6 +21,7 @@ const themes: { label: string; value: AppTheme }[] = [
 ];
 
 export default function SettingsDetailScreen() {
+  const themedStyles = useThemedStyles(styles);
   const { section = "appearance" } = useLocalSearchParams<{ section: string }>();
   const key = String(section).toLowerCase();
   const page = copy[key] ?? copy.appearance;
@@ -31,33 +32,33 @@ export default function SettingsDetailScreen() {
   });
   const toggle = (name: string) => setToggles((current) => ({ ...current, [name]: !current[name] }));
   const renderChoice = (label: string, selected: boolean, onPress: () => void) => (
-    <Pressable key={label} onPress={onPress} style={[styles.choice, { borderBottomColor: colors.divider }, selected && { backgroundColor: colors.surface, borderColor: colors.primary }]}>
-      <Text style={[styles.choiceText, { color: colors.text }, selected && { color: colors.primary, fontWeight: "700" }]}>{label}</Text>
-      <Text style={[styles.choiceMark, { color: selected ? colors.primary : colors.subtle }]}>{selected ? "✓" : "○"}</Text>
+    <Pressable key={label} onPress={onPress} style={[themedStyles.choice, { borderBottomColor: colors.divider }, selected && { backgroundColor: colors.surface, borderColor: colors.primary }]}>
+      <Text style={[themedStyles.choiceText, { color: colors.text }, selected && { color: colors.primary, fontWeight: "700" }]}>{label}</Text>
+      <Text style={[themedStyles.choiceMark, { color: selected ? colors.primary : colors.subtle }]}>{selected ? "✓" : "○"}</Text>
     </Pressable>
   );
   const renderSwitch = (label: string, detail: string, name: string) => (
-    <View key={name} style={styles.settingRow}>
-      <View style={styles.settingCopy}><Text style={styles.settingTitle}>{label}</Text><Text style={styles.settingDetail}>{detail}</Text></View>
+    <View key={name} style={themedStyles.settingRow}>
+      <View style={themedStyles.settingCopy}><Text style={themedStyles.settingTitle}>{label}</Text><Text style={themedStyles.settingDetail}>{detail}</Text></View>
       <Switch value={!!toggles[name]} onValueChange={() => toggle(name)} trackColor={{ false: "rgba(225,242,254,0.22)", true: "#0A8754" }} thumbColor={toggles[name] ? "#DBFE84" : "#E1F2FE"} />
     </View>
   );
 
   return (
-    <ScrollView style={[styles.screen, { backgroundColor: colors.background }]} contentContainerStyle={styles.content}>
+    <ScrollView style={[themedStyles.screen, { backgroundColor: colors.background }]} contentContainerStyle={themedStyles.content}>
       <Stack.Screen options={{ title: page.title }} />
       <AppHeader title="الإعدادات" />
-      <Pressable onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹  Settings</Text></Pressable>
-      <Text style={[styles.heading, { color: colors.text }]}>{page.title}</Text>
-      <Text style={[styles.description, { color: colors.muted }]}>{page.description}</Text>
-      {key === "appearance" ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.groupTitle, { color: colors.text }]}>Colour theme</Text>{themes.map((option) => renderChoice(option.label, theme === option.value, () => setTheme(option.value)))}</View> : null}
-      {key === "language" ? <View style={styles.card}><Text style={styles.groupTitle}>App language</Text>{languages.map((language) => renderChoice(language, selectedLanguage === language, () => setSelectedLanguage(language)))}<Text style={styles.note}>Arabic source text remains available regardless of your app language.</Text></View> : null}
-      {key === "notifications" ? <View style={styles.card}><Text style={styles.groupTitle}>Reminders and updates</Text>{renderSwitch("Prayer reminders", "Get notified about your salah schedule.", "prayer")}{renderSwitch("Mahalla activity", "Updates from communities you have joined.", "community")}{renderSwitch("Product updates", "Occasional Salamz announcements.", "product")}</View> : null}
-      {key === "privacy" ? <View style={styles.card}><Text style={styles.groupTitle}>Your privacy</Text>{renderSwitch("Private profile", "Limit profile details visible to other members.", "privateProfile")}{renderSwitch("Show reading activity", "Let you control whether activity appears on your profile.", "activity")}</View> : null}
-      {key === "accessibility" ? <View style={styles.card}><Text style={styles.groupTitle}>Reading preferences</Text>{renderSwitch("Larger text", "Increase text size in supported screens.", "largerText")}<Text style={styles.note}>More accessibility controls will be added as the reading experience grows.</Text></View> : null}
-      {key === "about" ? <View style={styles.card}><Text style={styles.groupTitle}>سلامز · Salamz</Text><Text style={styles.body}>Built to bring worship, authentic Islamic knowledge and Muslim community into one thoughtful companion.</Text><Text style={styles.note}>Open-source project · Sri Lanka first</Text></View> : null}
-      {key === "account" ? <View style={styles.card}><Text style={styles.groupTitle}>Account</Text><Text style={styles.body}>Your account is managed securely through your Salamz sign-in provider.</Text><Pressable onPress={() => router.push("/profile-tools/edit")} style={styles.action}><Text style={styles.actionText}>Edit profile</Text></Pressable><Pressable onPress={() => router.push("/")} style={[styles.action, styles.secondaryAction]}><Text style={styles.secondaryText}>Return to account access</Text></Pressable></View> : null}
-      <Text style={[styles.footer, { color: colors.subtle }]}>{key === "appearance" ? "Your appearance preference is saved on this device and applied throughout Salamz." : "Some preferences are preview controls and are not yet persisted to your account."}</Text>
+      <Pressable onPress={() => router.back()} style={themedStyles.back}><Text style={themedStyles.backText}>‹  Settings</Text></Pressable>
+      <Text style={[themedStyles.heading, { color: colors.text }]}>{page.title}</Text>
+      <Text style={[themedStyles.description, { color: colors.muted }]}>{page.description}</Text>
+      {key === "appearance" ? <View style={[themedStyles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[themedStyles.groupTitle, { color: colors.text }]}>Colour theme</Text>{themes.map((option) => renderChoice(option.label, theme === option.value, () => setTheme(option.value)))}</View> : null}
+      {key === "language" ? <View style={themedStyles.card}><Text style={themedStyles.groupTitle}>App language</Text>{languages.map((language) => renderChoice(language, selectedLanguage === language, () => setSelectedLanguage(language)))}<Text style={themedStyles.note}>Arabic source text remains available regardless of your app language.</Text></View> : null}
+      {key === "notifications" ? <View style={themedStyles.card}><Text style={themedStyles.groupTitle}>Reminders and updates</Text>{renderSwitch("Prayer reminders", "Get notified about your salah schedule.", "prayer")}{renderSwitch("Mahalla activity", "Updates from communities you have joined.", "community")}{renderSwitch("Product updates", "Occasional Salamz announcements.", "product")}</View> : null}
+      {key === "privacy" ? <View style={themedStyles.card}><Text style={themedStyles.groupTitle}>Your privacy</Text>{renderSwitch("Private profile", "Limit profile details visible to other members.", "privateProfile")}{renderSwitch("Show reading activity", "Let you control whether activity appears on your profile.", "activity")}</View> : null}
+      {key === "accessibility" ? <View style={themedStyles.card}><Text style={themedStyles.groupTitle}>Reading preferences</Text>{renderSwitch("Larger text", "Increase text size in supported screens.", "largerText")}<Text style={themedStyles.note}>More accessibility controls will be added as the reading experience grows.</Text></View> : null}
+      {key === "about" ? <View style={themedStyles.card}><Text style={themedStyles.groupTitle}>سلامز · Salamz</Text><Text style={themedStyles.body}>Built to bring worship, authentic Islamic knowledge and Muslim community into one thoughtful companion.</Text><Text style={themedStyles.note}>Open-source project · Sri Lanka first</Text></View> : null}
+      {key === "account" ? <View style={themedStyles.card}><Text style={themedStyles.groupTitle}>Account</Text><Text style={themedStyles.body}>Your account is managed securely through your Salamz sign-in provider.</Text><Pressable onPress={() => router.push("/profile-tools/edit")} style={themedStyles.action}><Text style={themedStyles.actionText}>Edit profile</Text></Pressable><Pressable onPress={() => router.push("/")} style={[themedStyles.action, themedStyles.secondaryAction]}><Text style={themedStyles.secondaryText}>Return to account access</Text></Pressable></View> : null}
+      <Text style={[themedStyles.footer, { color: colors.subtle }]}>{key === "appearance" ? "Your appearance preference is saved on this device and applied throughout Salamz." : "Some preferences are preview controls and are not yet persisted to your account."}</Text>
     </ScrollView>
   );
 }
