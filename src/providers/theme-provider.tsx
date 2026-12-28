@@ -11,8 +11,8 @@ const palettes = {
     mode: "dark" as const, background: "#28262C", surface: "rgba(225,242,254,0.07)",
     elevated: "rgba(225,242,254,0.10)", text: "#E1F2FE", muted: "rgba(225,242,254,0.72)",
     subtle: "rgba(225,242,254,0.58)", border: "rgba(225,242,254,0.18)",
-    divider: "rgba(225,242,254,0.14)", primary: "#0A8754", accent: "#DBFE84", accentText: "#DBFE84", accentBg: "#DBFE84", primarySurface: "rgba(10,135,84,0.22)",
-    onAccent: "#28262C", onPrimary: "#DBFE84", placeholder: "rgba(225,242,254,0.68)", tabInactive: "rgba(225,242,254,0.72)", scrim: "rgba(40,38,44,0.72)", tabBar: "#28262C",
+    divider: "rgba(225,242,254,0.14)", primary: "#087448", accent: "#DBFE84", accentText: "#DBFE84", accentBg: "#DBFE84", primarySurface: "rgba(10,135,84,0.22)",
+    onAccent: "#28262C", onPrimary: "#FFFFFF", placeholder: "rgba(225,242,254,0.68)", tabInactive: "rgba(225,242,254,0.72)", scrim: "rgba(40,38,44,0.72)", tabBar: "#28262C",
   },
   light: {
     mode: "light" as const, background: "#E1F2FE", surface: "rgba(40,38,44,0.045)",
