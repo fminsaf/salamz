@@ -2,12 +2,14 @@ import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 
 type PollOption = { id: string; label: string; community_poll_votes: { id: string; user_id: string }[] };
 type Poll = { id: string; question: string; expires_at: string; created_at: string; options: PollOption[] };
 const DURATIONS = [{ label: "1 day", days: 1 }, { label: "3 days", days: 3 }, { label: "7 days", days: 7 }, { label: "14 days", days: 14 }];
 
 export function CommunityPolls({ communityId }: { communityId: string }) {
+  const themedStyles = useThemedStyles(styles);
   const { session } = useAuth();
   const userId = session?.user.id;
   const [polls, setPolls] = useState<Poll[]>([]);
@@ -94,59 +96,59 @@ export function CommunityPolls({ communityId }: { communityId: string }) {
   }
 
   return (
-    <View style={styles.wrap}>
-      <View style={styles.heading}>
-        <View style={styles.headingCopy}>
-          <Text style={styles.title}>Community polls</Text>
-          <Text style={styles.hint}>Ask members and make decisions together.</Text>
+    <View style={themedStyles.wrap}>
+      <View style={themedStyles.heading}>
+        <View style={themedStyles.headingCopy}>
+          <Text style={themedStyles.title}>Community polls</Text>
+          <Text style={themedStyles.hint}>Ask members and make decisions together.</Text>
         </View>
-        <Pressable accessibilityRole="button" onPress={() => setExpanded((value) => !value)} style={styles.createButton}>
-          <Text style={styles.createButtonText}>{expanded ? "Close" : "Create poll"}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setExpanded((value) => !value)} style={themedStyles.createButton}>
+          <Text style={themedStyles.createButtonText}>{expanded ? "Close" : "Create poll"}</Text>
         </Pressable>
       </View>
-      {message ? <Text accessibilityRole="alert" style={styles.message}>{message}</Text> : null}
+      {message ? <Text accessibilityRole="alert" style={themedStyles.message}>{message}</Text> : null}
       {expanded ? (
-        <View style={styles.form}>
-          <TextInput value={question} onChangeText={setQuestion} placeholder="Ask your community…" maxLength={240} style={styles.input} />
+        <View style={themedStyles.form}>
+          <TextInput value={question} onChangeText={setQuestion} placeholder="Ask your community…" maxLength={240} style={themedStyles.input} />
           {options.map((value, index) => (
-            <View key={index} style={styles.optionRow}>
-              <TextInput value={value} onChangeText={(text) => setOptions((current) => current.map((item, i) => i === index ? text : item))} placeholder={`Option ${index + 1}`} maxLength={100} style={[styles.input, styles.optionInput]} />
-              {options.length > 2 ? <Pressable accessibilityRole="button" onPress={() => setOptions((current) => current.filter((_, i) => i !== index))}><Text style={styles.remove}>Remove</Text></Pressable> : null}
+            <View key={index} style={themedStyles.optionRow}>
+              <TextInput value={value} onChangeText={(text) => setOptions((current) => current.map((item, i) => i === index ? text : item))} placeholder={`Option ${index + 1}`} maxLength={100} style={[themedStyles.input, themedStyles.optionInput]} />
+              {options.length > 2 ? <Pressable accessibilityRole="button" onPress={() => setOptions((current) => current.filter((_, i) => i !== index))}><Text style={themedStyles.remove}>Remove</Text></Pressable> : null}
             </View>
           ))}
-          {options.length < 5 ? <Pressable onPress={() => setOptions((current) => [...current, ""])}><Text style={styles.addOption}>+ Add option</Text></Pressable> : null}
-          <Text style={styles.expiryLabel}>Poll closes after</Text>
-          <View style={styles.durations}>
-            {DURATIONS.map((item) => <Pressable key={item.days} onPress={() => setDuration(item.days)} style={[styles.duration, duration === item.days && styles.durationActive]}><Text style={[styles.durationText, duration === item.days && styles.durationTextActive]}>{item.label}</Text></Pressable>)}
+          {options.length < 5 ? <Pressable onPress={() => setOptions((current) => [...current, ""])}><Text style={themedStyles.addOption}>+ Add option</Text></Pressable> : null}
+          <Text style={themedStyles.expiryLabel}>Poll closes after</Text>
+          <View style={themedStyles.durations}>
+            {DURATIONS.map((item) => <Pressable key={item.days} onPress={() => setDuration(item.days)} style={[themedStyles.duration, duration === item.days && themedStyles.durationActive]}><Text style={[themedStyles.durationText, duration === item.days && themedStyles.durationTextActive]}>{item.label}</Text></Pressable>)}
           </View>
-          <Pressable accessibilityRole="button" disabled={saving} onPress={() => void createPoll()} style={[styles.publish, saving && styles.disabled]}>
-            {saving ? <ActivityIndicator color="#DBFE84" /> : <Text style={styles.publishText}>Publish poll</Text>}
+          <Pressable accessibilityRole="button" disabled={saving} onPress={() => void createPoll()} style={[themedStyles.publish, saving && themedStyles.disabled]}>
+            {saving ? <ActivityIndicator color="#DBFE84" /> : <Text style={themedStyles.publishText}>Publish poll</Text>}
           </Pressable>
         </View>
       ) : null}
       {loading ? <ActivityIndicator color="#0A8754" style={{ marginTop: 16 }} /> : polls.length === 0 ? (
-        <Text style={styles.empty}>No polls yet. Create one to hear from your community.</Text>
+        <Text style={themedStyles.empty}>No polls yet. Create one to hear from your community.</Text>
       ) : polls.map((poll) => {
         const expired = currentTime !== null && new Date(poll.expires_at).getTime() <= currentTime;
         const totalVotes = poll.options.reduce((sum, option) => sum + option.community_poll_votes.length, 0);
         const myVote = poll.options.find((option) => option.community_poll_votes.some((voteItem) => voteItem.user_id === userId))?.id;
         return (
-          <View key={poll.id} style={styles.pollCard}>
-            <Text style={styles.question}>{poll.question}</Text>
-            <Text style={styles.expiry}>{expired ? "Poll closed" : `Closes ${new Date(poll.expires_at).toLocaleString()}`} · {totalVotes} {totalVotes === 1 ? "vote" : "votes"}</Text>
-            <View style={styles.answers}>
+          <View key={poll.id} style={themedStyles.pollCard}>
+            <Text style={themedStyles.question}>{poll.question}</Text>
+            <Text style={themedStyles.expiry}>{expired ? "Poll closed" : `Closes ${new Date(poll.expires_at).toLocaleString()}`} · {totalVotes} {totalVotes === 1 ? "vote" : "votes"}</Text>
+            <View style={themedStyles.answers}>
               {poll.options.map((option) => {
                 const count = option.community_poll_votes.length;
                 const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
                 return (
-                  <Pressable key={option.id} accessibilityRole="button" accessibilityState={{ selected: myVote === option.id, disabled: expired || Boolean(myVote) }} disabled={expired || Boolean(myVote) || busyPoll === poll.id} onPress={() => void vote(poll.id, option.id)} style={[styles.answer, myVote === option.id && styles.answerSelected]}>
-                    <View style={styles.answerTop}><Text style={styles.answerLabel}>{option.label}</Text><Text style={styles.answerPercent}>{percentage}%</Text></View>
-                    <View style={styles.track}><View style={[styles.bar, { width: `${percentage}%` }]} /></View>
+                  <Pressable key={option.id} accessibilityRole="button" accessibilityState={{ selected: myVote === option.id, disabled: expired || Boolean(myVote) }} disabled={expired || Boolean(myVote) || busyPoll === poll.id} onPress={() => void vote(poll.id, option.id)} style={[themedStyles.answer, myVote === option.id && themedStyles.answerSelected]}>
+                    <View style={themedStyles.answerTop}><Text style={themedStyles.answerLabel}>{option.label}</Text><Text style={themedStyles.answerPercent}>{percentage}%</Text></View>
+                    <View style={themedStyles.track}><View style={[themedStyles.bar, { width: `${percentage}%` }]} /></View>
                   </Pressable>
                 );
               })}
             </View>
-            <Text style={styles.voteHint}>{myVote ? "Your vote has been recorded." : expired ? "Voting has ended." : "Select an option to vote. Results update after your vote."}</Text>
+            <Text style={themedStyles.voteHint}>{myVote ? "Your vote has been recorded." : expired ? "Voting has ended." : "Select an option to vote. Results update after your vote."}</Text>
           </View>
         );
       })}
