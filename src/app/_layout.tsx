@@ -6,12 +6,12 @@ import { StatusBar } from "expo-status-bar";
 
 function RootNavigator() {
   const { session, loading, recoveryMode } = useAuth();
-  const { resolvedTheme } = useAppTheme();
+  const { resolvedTheme, colors } = useAppTheme();
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color="#174C3B" />
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.background }}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
