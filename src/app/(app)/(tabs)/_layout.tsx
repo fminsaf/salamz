@@ -1,10 +1,13 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { useAppTheme } from "@/providers/theme-provider";
 
 export default function TabLayout() {
+  const { colors } = useAppTheme();
+
   return (
     <NativeTabs
-      backgroundColor="#E1F2FE"
-      tintColor="#0A8754"
+      backgroundColor={colors.tabBar}
+      tintColor={colors.accent}
       labelStyle={{ fontSize: 10, fontWeight: "700" }}
     >
       <NativeTabs.Trigger name="home">
