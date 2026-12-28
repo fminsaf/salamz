@@ -2,6 +2,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 
 type Comment = {
   id: string;
@@ -20,6 +21,7 @@ function authorName(author: Comment["author"]) {
 }
 
 export function CommunityPostComments({ postId }: Props) {
+  const themedStyles = useThemedStyles(styles);
   const { session } = useAuth();
   const userId = session?.user.id;
   const [expanded, setExpanded] = useState(false);
@@ -97,26 +99,26 @@ export function CommunityPostComments({ postId }: Props) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={themedStyles.container}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         onPress={() => void toggleComments()}
-        style={styles.toggle}
+        style={themedStyles.toggle}
       >
-        <Text style={styles.toggleText}>{expanded ? "Hide comments" : "View / add comments"}</Text>
-        <Text style={styles.chevron}>{expanded ? "−" : "+"}</Text>
+        <Text style={themedStyles.toggleText}>{expanded ? "Hide comments" : "View / add comments"}</Text>
+        <Text style={themedStyles.chevron}>{expanded ? "−" : "+"}</Text>
       </Pressable>
 
       {expanded ? (
-        <View style={styles.panel}>
+        <View style={themedStyles.panel}>
           {loading ? (
-            <ActivityIndicator color="#0A8754" style={styles.loader} />
+            <ActivityIndicator color="#0A8754" style={themedStyles.loader} />
           ) : comments.length ? (
             comments.map((comment) => (
-              <View key={comment.id} style={styles.comment}>
-                <View style={styles.commentHeader}>
-                  <Text style={styles.author}>{authorName(comment.author)}</Text>
+              <View key={comment.id} style={themedStyles.comment}>
+                <View style={themedStyles.commentHeader}>
+                  <Text style={themedStyles.author}>{authorName(comment.author)}</Text>
                   {comment.author_id === userId ? (
                     <Pressable
                       accessibilityRole="button"
@@ -124,19 +126,19 @@ export function CommunityPostComments({ postId }: Props) {
                       onPress={() => void deleteComment(comment.id)}
                       hitSlop={8}
                     >
-                      <Text style={styles.deleteText}>Delete</Text>
+                      <Text style={themedStyles.deleteText}>Delete</Text>
                     </Pressable>
                   ) : null}
                 </View>
-                <Text style={styles.commentText}>{comment.content}</Text>
-                <Text style={styles.date}>{new Date(comment.created_at).toLocaleDateString()}</Text>
+                <Text style={themedStyles.commentText}>{comment.content}</Text>
+                <Text style={themedStyles.date}>{new Date(comment.created_at).toLocaleDateString()}</Text>
               </View>
             ))
           ) : (
-            <Text style={styles.empty}>No comments yet. Start the conversation.</Text>
+            <Text style={themedStyles.empty}>No comments yet. Start the conversation.</Text>
           )}
 
-          {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
+          {errorMessage ? <Text accessibilityRole="alert" style={themedStyles.error}>{errorMessage}</Text> : null}
           <TextInput
             value={draft}
             onChangeText={setDraft}
@@ -145,17 +147,17 @@ export function CommunityPostComments({ postId }: Props) {
             multiline
             maxLength={1000}
             accessibilityLabel="Write a comment"
-            style={styles.input}
+            style={themedStyles.input}
           />
-          <View style={styles.composerFooter}>
-            <Text style={styles.counter}>{draft.length}/1000</Text>
+          <View style={themedStyles.composerFooter}>
+            <Text style={themedStyles.counter}>{draft.length}/1000</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => void submitComment()}
               disabled={!draft.trim() || submitting}
-              style={[styles.sendButton, (!draft.trim() || submitting) && styles.disabled]}
+              style={[themedStyles.sendButton, (!draft.trim() || submitting) && themedStyles.disabled]}
             >
-              {submitting ? <ActivityIndicator color="#E1F2FE" size="small" /> : <Text style={styles.sendText}>Comment</Text>}
+              {submitting ? <ActivityIndicator color="#E1F2FE" size="small" /> : <Text style={themedStyles.sendText}>Comment</Text>}
             </Pressable>
           </View>
         </View>
