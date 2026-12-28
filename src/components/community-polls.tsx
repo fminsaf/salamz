@@ -9,7 +9,8 @@ type Poll = { id: string; question: string; expires_at: string; created_at: stri
 const DURATIONS = [{ label: "1 day", days: 1 }, { label: "3 days", days: 3 }, { label: "7 days", days: 7 }, { label: "14 days", days: 14 }];
 
 export function CommunityPolls({ communityId }: { communityId: string }) {
-  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
+  const themedStyles = useThemedStyles(styles);
+  const { colors } = useAppTheme();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [polls, setPolls] = useState<Poll[]>([]);
