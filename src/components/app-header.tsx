@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { router } from "expo-router";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -23,6 +24,7 @@ const profileItems: MenuItem[] = [
 ];
 
 export function AppHeader({ title, home = false }: Props) {
+  const themedStyles = useThemedStyles(styles);
   const { session } = useAuth();
   const { width } = useWindowDimensions();
   const [drawer, setDrawer] = useState<"settings" | "profile" | null>(null);
@@ -35,41 +37,41 @@ export function AppHeader({ title, home = false }: Props) {
 
   return (
     <>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open settings" style={styles.iconButton} onPress={() => setDrawer("settings")}>
-          <Text style={styles.icon}>☰</Text>
+      <View style={themedStyles.header}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open settings" style={themedStyles.iconButton} onPress={() => setDrawer("settings")}>
+          <Text style={themedStyles.icon}>☰</Text>
         </Pressable>
-        <Text accessibilityRole="header" style={[styles.title, home && styles.brand]}>{title}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open profile" style={styles.avatarButton} onPress={() => setDrawer("profile")}>
-          <Text style={styles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text>
+        <Text accessibilityRole="header" style={[themedStyles.title, home && themedStyles.brand]}>{title}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open profile" style={themedStyles.avatarButton} onPress={() => setDrawer("profile")}>
+          <Text style={themedStyles.avatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text>
         </Pressable>
       </View>
       <Modal visible={drawer !== null} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-        <View style={styles.modalRoot}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close drawer" style={styles.scrim} onPress={close} />
-          <View style={[styles.panel, compact ? styles.compactPanel : styles.widePanel, drawer === "profile" ? styles.rightPanel : styles.leftPanel]}>
-            <View style={styles.panelTop}>
+        <View style={themedStyles.modalRoot}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close drawer" style={themedStyles.scrim} onPress={close} />
+          <View style={[themedStyles.panel, compact ? themedStyles.compactPanel : themedStyles.widePanel, drawer === "profile" ? themedStyles.rightPanel : themedStyles.leftPanel]}>
+            <View style={themedStyles.panelTop}>
               <View>
-                <Text style={styles.panelEyebrow}>{drawer === "settings" ? "PERSONALISE" : "YOUR SPACE"}</Text>
-                <Text style={styles.panelTitle}>{drawer === "settings" ? "Settings" : "Your profile"}</Text>
+                <Text style={themedStyles.panelEyebrow}>{drawer === "settings" ? "PERSONALISE" : "YOUR SPACE"}</Text>
+                <Text style={themedStyles.panelTitle}>{drawer === "settings" ? "Settings" : "Your profile"}</Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={themedStyles.closeButton}><Text style={themedStyles.closeText}>×</Text></Pressable>
             </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.panelScroll}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={themedStyles.panelScroll}>
             {drawer === "settings" ? (
               <>
-                <Text style={styles.panelHint}>Make Salamz work the way you need.</Text>
-                {settingsItems.map((item) => <Pressable key={item.label} style={styles.menuRow} onPress={() => openRoute(item.route)}><Text style={styles.menuText}>{item.label}</Text><Text style={styles.chevron}>›</Text></Pressable>)}
+                <Text style={themedStyles.panelHint}>Make Salamz work the way you need.</Text>
+                {settingsItems.map((item) => <Pressable key={item.label} style={themedStyles.menuRow} onPress={() => openRoute(item.route)}><Text style={themedStyles.menuText}>{item.label}</Text><Text style={themedStyles.chevron}>›</Text></Pressable>)}
               </>
             ) : (
               <>
-                <View style={styles.profileBlock}>
-                  <View style={styles.largeAvatar}><Text style={styles.largeAvatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
-                  <Text style={styles.email}>{session?.user.email ?? "Salamz member"}</Text>
-                  <Pressable style={styles.profileEdit} onPress={() => openRoute("/profile-tools/edit")}><Text style={styles.profileEditText}>View and edit profile</Text></Pressable>
+                <View style={themedStyles.profileBlock}>
+                  <View style={themedStyles.largeAvatar}><Text style={themedStyles.largeAvatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
+                  <Text style={themedStyles.email}>{session?.user.email ?? "Salamz member"}</Text>
+                  <Pressable style={themedStyles.profileEdit} onPress={() => openRoute("/profile-tools/edit")}><Text style={themedStyles.profileEditText}>View and edit profile</Text></Pressable>
                 </View>
-                {profileItems.map((item) => <Pressable key={item.label} style={styles.menuRow} onPress={() => openRoute(item.route)}><Text style={styles.menuText}>{item.label}</Text><Text style={styles.chevron}>›</Text></Pressable>)}
-                <Pressable style={styles.signOut} onPress={() => openRoute("/settings/account")}><Text style={styles.signOutText}>Account & sign out</Text></Pressable>
+                {profileItems.map((item) => <Pressable key={item.label} style={themedStyles.menuRow} onPress={() => openRoute(item.route)}><Text style={themedStyles.menuText}>{item.label}</Text><Text style={themedStyles.chevron}>›</Text></Pressable>)}
+                <Pressable style={themedStyles.signOut} onPress={() => openRoute("/settings/account")}><Text style={themedStyles.signOutText}>Account & sign out</Text></Pressable>
               </>
             )}
             </ScrollView>
