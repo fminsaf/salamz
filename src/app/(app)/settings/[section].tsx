@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Switch, Text, Pressable, View } from "react-native";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { AppHeader } from "@/components/app-header";
+import { useAppTheme, type AppTheme } from "@/providers/theme-provider";
 
 const copy: Record<string, { title: string; description: string }> = {
   appearance: { title: "Appearance", description: "Choose how Salamz looks on your device." },
@@ -13,22 +14,26 @@ const copy: Record<string, { title: string; description: string }> = {
   account: { title: "Account settings", description: "Manage your Salamz account and sign-in preferences." },
 };
 const languages = ["English", "தமிழ்", "සිංහල", "العربية"];
-const themes = ["System", "Dark", "Light"];
+const themes: { label: string; value: AppTheme }[] = [
+  { label: "System default", value: "system" },
+  { label: "Dark", value: "dark" },
+  { label: "Light", value: "light" },
+];
 
 export default function SettingsDetailScreen() {
   const { section = "appearance" } = useLocalSearchParams<{ section: string }>();
   const key = String(section).toLowerCase();
   const page = copy[key] ?? copy.appearance;
-  const [selectedTheme, setSelectedTheme] = useState("Dark");
+  const { theme, setTheme, colors } = useAppTheme();
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     prayer: true, community: true, product: false, privateProfile: false, activity: true, largerText: false,
   });
   const toggle = (name: string) => setToggles((current) => ({ ...current, [name]: !current[name] }));
   const renderChoice = (label: string, selected: boolean, onPress: () => void) => (
-    <Pressable key={label} onPress={onPress} style={[styles.choice, selected && styles.choiceSelected]}>
-      <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>{label}</Text>
-      <Text style={styles.choiceMark}>{selected ? "✓" : "○"}</Text>
+    <Pressable key={label} onPress={onPress} style={[styles.choice, { borderBottomColor: colors.divider }, selected && { backgroundColor: colors.surface, borderColor: colors.primary }]}>
+      <Text style={[styles.choiceText, { color: colors.text }, selected && { color: colors.primary, fontWeight: "700" }]}>{label}</Text>
+      <Text style={[styles.choiceMark, { color: selected ? colors.primary : colors.subtle }]}>{selected ? "✓" : "○"}</Text>
     </Pressable>
   );
   const renderSwitch = (label: string, detail: string, name: string) => (
@@ -39,20 +44,20 @@ export default function SettingsDetailScreen() {
   );
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.screen, { backgroundColor: colors.background }]} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: page.title }} />
       <AppHeader title="الإعدادات" />
       <Pressable onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹  Settings</Text></Pressable>
-      <Text style={styles.heading}>{page.title}</Text>
-      <Text style={styles.description}>{page.description}</Text>
-      {key === "appearance" ? <View style={styles.card}><Text style={styles.groupTitle}>Colour theme</Text>{themes.map((theme) => renderChoice(theme, selectedTheme === theme, () => setSelectedTheme(theme)))}</View> : null}
+      <Text style={[styles.heading, { color: colors.text }]}>{page.title}</Text>
+      <Text style={[styles.description, { color: colors.muted }]}>{page.description}</Text>
+      {key === "appearance" ? <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}><Text style={[styles.groupTitle, { color: colors.text }]}>Colour theme</Text>{themes.map((option) => renderChoice(option.label, theme === option.value, () => setTheme(option.value)))}</View> : null}
       {key === "language" ? <View style={styles.card}><Text style={styles.groupTitle}>App language</Text>{languages.map((language) => renderChoice(language, selectedLanguage === language, () => setSelectedLanguage(language)))}<Text style={styles.note}>Arabic source text remains available regardless of your app language.</Text></View> : null}
       {key === "notifications" ? <View style={styles.card}><Text style={styles.groupTitle}>Reminders and updates</Text>{renderSwitch("Prayer reminders", "Get notified about your salah schedule.", "prayer")}{renderSwitch("Mahalla activity", "Updates from communities you have joined.", "community")}{renderSwitch("Product updates", "Occasional Salamz announcements.", "product")}</View> : null}
       {key === "privacy" ? <View style={styles.card}><Text style={styles.groupTitle}>Your privacy</Text>{renderSwitch("Private profile", "Limit profile details visible to other members.", "privateProfile")}{renderSwitch("Show reading activity", "Let you control whether activity appears on your profile.", "activity")}</View> : null}
       {key === "accessibility" ? <View style={styles.card}><Text style={styles.groupTitle}>Reading preferences</Text>{renderSwitch("Larger text", "Increase text size in supported screens.", "largerText")}<Text style={styles.note}>More accessibility controls will be added as the reading experience grows.</Text></View> : null}
       {key === "about" ? <View style={styles.card}><Text style={styles.groupTitle}>سلامز · Salamz</Text><Text style={styles.body}>Built to bring worship, authentic Islamic knowledge and Muslim community into one thoughtful companion.</Text><Text style={styles.note}>Open-source project · Sri Lanka first</Text></View> : null}
       {key === "account" ? <View style={styles.card}><Text style={styles.groupTitle}>Account</Text><Text style={styles.body}>Your account is managed securely through your Salamz sign-in provider.</Text><Pressable onPress={() => router.push("/profile-tools/edit")} style={styles.action}><Text style={styles.actionText}>Edit profile</Text></Pressable><Pressable onPress={() => router.push("/")} style={[styles.action, styles.secondaryAction]}><Text style={styles.secondaryText}>Return to account access</Text></Pressable></View> : null}
-      <Text style={styles.footer}>Some preferences are preview controls in this UI pass and are not yet persisted to your account.</Text>
+      <Text style={[styles.footer, { color: colors.subtle }]}>{key === "appearance" ? "Your appearance preference is saved on this device and applied throughout Salamz." : "Some preferences are preview controls and are not yet persisted to your account."}</Text>
     </ScrollView>
   );
 }
