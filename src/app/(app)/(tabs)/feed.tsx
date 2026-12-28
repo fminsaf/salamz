@@ -7,6 +7,7 @@ import {
 import { supabase } from "@/utils/supabase";
 import { CommunityPostComments } from "@/components/community-post-comments";
 import { AppHeader } from "@/components/app-header";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
