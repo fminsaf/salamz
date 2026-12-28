@@ -18,7 +18,7 @@ const palettes = {
     mode: "light" as const, background: "#E1F2FE", surface: "rgba(40,38,44,0.045)",
     elevated: "#E1F2FE", text: "#28262C", muted: "rgba(40,38,44,0.76)",
     subtle: "rgba(40,38,44,0.58)", border: "rgba(40,38,44,0.16)",
-    divider: "rgba(40,38,44,0.12)", primary: "#0A8754", accent: "#087448", accentText: "#28262C", accentBg: "#DBFE84", primarySurface: "rgba(10,135,84,0.12)",
+    divider: "rgba(40,38,44,0.12)", primary: "#087448", accent: "#087448", accentText: "#28262C", accentBg: "#DBFE84", primarySurface: "rgba(10,135,84,0.12)",
     onAccent: "#28262C", onPrimary: "#FFFFFF", placeholder: "#625F68", tabInactive: "#28262C", scrim: "rgba(40,38,44,0.48)", tabBar: "#E1F2FE",
   },
 };
@@ -69,12 +69,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-const primaryActionTextStyles = /^(?:primaryButtonText|primaryText|joinText|createButtonText|publishText|sendText|signOutText|actionText)$/i;\n\nconst themedColor = (property: string, value: unknown, colors: (typeof palettes)[ResolvedTheme], styleName: string) => {
+const primaryActionTextStyles = /^(?:primaryButtonText|primaryText|joinText|createButtonText|publishText|sendText|signOutText|actionText|communityTabTextActive)$/i;\n\nconst themedColor = (property: string, value: unknown, colors: (typeof palettes)[ResolvedTheme], styleName: string) => {
   if (typeof value !== "string") return value;
   const color = value.toLowerCase();
   if (property === "color") {
     if (color === "#e1f2fe") return colors.text;
-    if (color === "#dbfe84") return primaryActionTextStyles.test(styleName) ? colors.onPrimary : colors.accentText;
+    if (color === "#dbfe84") return colors.accentText;
     if (color === "#0a8754") return colors.accent;
     if (color === "#28262c") return colors.onAccent;
     if (color.includes("225,242,254,0.88") || color.includes("225,242,254,0.78") || color.includes("225,242,254,0.72")) return colors.muted;
