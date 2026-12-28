@@ -49,7 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    Appearance.setColorScheme(theme === "system" ? "unspecified" : theme);
+    Appearance.setColorScheme(theme === "system" ? null : theme);
   }, [theme]);
 
   const setTheme = useCallback((nextTheme: AppTheme) => {
@@ -85,6 +85,7 @@ const themedColor = (property: string, value: unknown, colors: (typeof palettes)
     if (color === "#e1f2fe") return colors.background;
     if (color === "#0a8754") return colors.primary;
     if (color === "#dbfe84") return colors.accentBg;
+    if (color.includes("40,38,44,0.72") || color.includes("40,38,44,0.48")) return colors.scrim;
     if (color.includes("225,242,254,0.07") || color.includes("225,242,254,0.08")) return colors.surface;
     if (color.includes("225,242,254,0.10")) return colors.elevated;
     if (color.includes("10,135,84,0.22")) return colors.primarySurface;
