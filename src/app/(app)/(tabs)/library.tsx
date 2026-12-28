@@ -1,4 +1,5 @@
 import { ScrollView, Pressable, StyleSheet, Text, View } from "react-native";
+import { useThemedStyles } from "@/providers/theme-provider";
 import { AppHeader } from "@/components/app-header";
 
 const sections = [
@@ -9,13 +10,14 @@ const sections = [
 ];
 
 export default function LibraryScreen() {
+  const themedStyles = useThemedStyles(styles);
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={themedStyles.screen} contentContainerStyle={themedStyles.content}>
       <AppHeader title="المكتبة" />
-      <Text style={styles.heading}>Islamic library</Text>
-      <Text style={styles.subheading}>A trusted place to read, listen and learn. Religious texts will be published with clear sources and references.</Text>
-      {sections.map((section) => <Pressable key={section.title} style={styles.card}><View style={styles.iconWrap}><Text style={styles.icon}>{section.icon}</Text></View><View style={styles.cardBody}><Text style={styles.title}>{section.title}</Text><Text style={styles.arabic}>{section.arabic}</Text><Text style={styles.description}>{section.description}</Text></View><Text style={styles.arrow}>›</Text></Pressable>)}
-      <Text style={styles.note}>Content availability will grow as verified sources and translation permissions are reviewed.</Text>
+      <Text style={themedStyles.heading}>Islamic library</Text>
+      <Text style={themedStyles.subheading}>A trusted place to read, listen and learn. Religious texts will be published with clear sources and references.</Text>
+      {sections.map((section) => <Pressable key={section.title} style={themedStyles.card}><View style={themedStyles.iconWrap}><Text style={themedStyles.icon}>{section.icon}</Text></View><View style={themedStyles.cardBody}><Text style={themedStyles.title}>{section.title}</Text><Text style={themedStyles.arabic}>{section.arabic}</Text><Text style={themedStyles.description}>{section.description}</Text></View><Text style={themedStyles.arrow}>›</Text></Pressable>)}
+      <Text style={themedStyles.note}>Content availability will grow as verified sources and translation permissions are reviewed.</Text>
     </ScrollView>
   );
 }
