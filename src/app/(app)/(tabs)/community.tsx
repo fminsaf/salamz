@@ -82,7 +82,8 @@ async function loadCommunityPosts(communityId: string): Promise<CommunityPost[]>
 }
 
 export default function CommunityScreen() {
-  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
+  const themedStyles = useThemedStyles(styles);
+  const { colors } = useAppTheme();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [communities, setCommunities] = useState<Community[]>([]);
