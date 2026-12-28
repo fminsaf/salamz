@@ -2,7 +2,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/utils/supabase";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { useThemedStyles } from "@/providers/theme-provider";
+import { useAppTheme, useThemedStyles } from "@/providers/theme-provider";
 
 type Comment = {
   id: string;
@@ -21,7 +21,7 @@ function authorName(author: Comment["author"]) {
 }
 
 export function CommunityPostComments({ postId }: Props) {
-  const themedStyles = useThemedStyles(styles);
+  const themedStyles = useThemedStyles(styles);\n  const { colors } = useAppTheme();
   const { session } = useAuth();
   const userId = session?.user.id;
   const [expanded, setExpanded] = useState(false);
@@ -143,7 +143,7 @@ export function CommunityPostComments({ postId }: Props) {
             value={draft}
             onChangeText={setDraft}
             placeholder="Write a comment…"
-            placeholderTextColor="rgba(225,242,254,0.68)"
+            placeholderTextColor={colors.placeholder}
             multiline
             maxLength={1000}
             accessibilityLabel="Write a comment"
