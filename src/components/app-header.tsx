@@ -20,7 +20,6 @@ const profileItems: MenuItem[] = [
   { label: "Saved posts", route: "/profile-tools/saved" },
   { label: "Bookmarks", route: "/profile-tools/bookmarks" },
   { label: "Reading activity", route: "/profile-tools/activity" },
-  { label: "Account settings", route: "/account" },
 ];
 
 export function AppHeader({ title, home = false }: Props) {
