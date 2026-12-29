@@ -67,7 +67,7 @@ export function AppHeader({ title, home = false }: Props) {
                 <View style={themedStyles.profileBlock}>
                   <View style={themedStyles.largeAvatar}><Text style={themedStyles.largeAvatarText}>{(session?.user.email?.[0] ?? "S").toUpperCase()}</Text></View>
                   <Text style={themedStyles.email}>{session?.user.email ?? "Salamz member"}</Text>
-                  <Pressable style={themedStyles.profileEdit} onPress={() => openRoute("/profile-tools/edit")}><Text style={themedStyles.profileEditText}>View and edit profile</Text></Pressable>
+                  <Pressable style={themedStyles.profileEdit} onPress={() => openRoute("/account")}><Text style={themedStyles.profileEditText}>View and edit profile</Text></Pressable>
                 </View>
                 {profileItems.map((item) => <Pressable key={item.label} style={themedStyles.menuRow} onPress={() => openRoute(item.route)}><Text style={themedStyles.menuText}>{item.label}</Text><Text style={themedStyles.chevron}>›</Text></Pressable>)}
                 <Pressable style={themedStyles.signOut} onPress={() => openRoute("/account")}><Text style={themedStyles.signOutText}>Account & sign out</Text></Pressable>
