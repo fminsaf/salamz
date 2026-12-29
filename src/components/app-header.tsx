@@ -16,7 +16,7 @@ const settingsItems: MenuItem[] = [
   { label: "About Salamz", route: "/settings/about" },
 ];
 const profileItems: MenuItem[] = [
-  { label: "Edit profile", route: "/profile-tools/edit" },
+  { label: "Edit profile", route: "/account" },
   { label: "Saved posts", route: "/profile-tools/saved" },
   { label: "Bookmarks", route: "/profile-tools/bookmarks" },
   { label: "Reading activity", route: "/profile-tools/activity" },
