@@ -20,7 +20,7 @@ const profileItems: MenuItem[] = [
   { label: "Saved posts", route: "/profile-tools/saved" },
   { label: "Bookmarks", route: "/profile-tools/bookmarks" },
   { label: "Reading activity", route: "/profile-tools/activity" },
-  { label: "Account settings", route: "/settings/account" },
+  { label: "Account settings", route: "/account" },
 ];
 
 export function AppHeader({ title, home = false }: Props) {
@@ -71,7 +71,7 @@ export function AppHeader({ title, home = false }: Props) {
                   <Pressable style={themedStyles.profileEdit} onPress={() => openRoute("/profile-tools/edit")}><Text style={themedStyles.profileEditText}>View and edit profile</Text></Pressable>
                 </View>
                 {profileItems.map((item) => <Pressable key={item.label} style={themedStyles.menuRow} onPress={() => openRoute(item.route)}><Text style={themedStyles.menuText}>{item.label}</Text><Text style={themedStyles.chevron}>›</Text></Pressable>)}
-                <Pressable style={themedStyles.signOut} onPress={() => openRoute("/settings/account")}><Text style={themedStyles.signOutText}>Account & sign out</Text></Pressable>
+                <Pressable style={themedStyles.signOut} onPress={() => openRoute("/account")}><Text style={themedStyles.signOutText}>Account & sign out</Text></Pressable>
               </>
             )}
             </ScrollView>
