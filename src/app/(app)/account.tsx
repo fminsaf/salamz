@@ -440,6 +440,9 @@ export default function AccountScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
+          <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.backButton}>
+            <Text style={styles.backButtonText}>‹  Back to Salamz</Text>
+          </Pressable>
           <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
           <Text style={styles.title}>Profile & settings</Text>
           <Text style={styles.subtitle}>
@@ -677,6 +680,17 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 520,
     alignSelf: "center",
+  },
+  backButton: {
+    alignSelf: "flex-start",
+    minHeight: 42,
+    justifyContent: "center",
+    marginBottom: 10,
+  },
+  backButtonText: {
+    color: "#398365",
+    fontSize: 14,
+    fontWeight: "700",
   },
   eyebrow: {
     color: "#398365",
